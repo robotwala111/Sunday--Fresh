@@ -300,15 +300,28 @@
       grid-column: 1 / -1;
       gap: 7px;
     }
-    .quantity-select {
-      width: 100%;
-      min-height: 40px;
-      padding: 8px 10px;
+    .quantity-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .quantity-option {
+      min-height: 35px;
+      padding: 7px 9px;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 9px;
       background: white;
       color: #314237;
-      font-size: 13px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: border-color .16s ease, background .16s ease, color .16s ease;
+    }
+    .quantity-option:hover { border-color: #9dc79e; }
+    .quantity-option[aria-pressed="true"] {
+      border-color: var(--green-900);
+      background: var(--green-900);
+      color: white;
     }
     .custom-quantity {
       display: flex;
@@ -455,7 +468,7 @@
       .product-info { min-height: 36px; display: flex; flex-direction: column; justify-content: center; }
       .product-name { font-size: 12px; }
       .product-unit { margin-top: 2px; }
-      .quantity-select { min-height: 38px; padding: 7px 8px; font-size: 12px; }
+      .quantity-option { min-height: 34px; padding: 6px 8px; }
       .custom-quantity input { min-height: 36px; }
       .checkout-panel { position: static; padding: 18px; }
       .checkout-submit { display: none; }
@@ -540,7 +553,7 @@
           <p class="eyebrow">Simple, fresh, sorted</p>
           <h2 id="order-title">Build your basket</h2>
         </div>
-        <p>Choose a preset amount or select Custom amount to enter the grams you need. We’ll confirm availability and prices on WhatsApp.</p>
+        <p>Tap a weight to add it, or choose Custom to enter grams. For eggs, enter the number you want. We’ll confirm availability and prices on WhatsApp.</p>
       </div>
 
       <form id="order-form">
@@ -623,10 +636,12 @@
       { id: 'sweet-corn', name: 'Sweet corn', icon: '🌽' },
       { id: 'capsicum', name: 'Green capsicum', icon: '🫑' },
       { id: 'cluster-beans', name: 'Cluster beans (Guar)', icon: '🌿' },
-      { id: 'bottle-gourd', name: 'Bottle gourd (Lauki)', icon: '🥒' }
+      { id: 'bottle-gourd', name: 'Bottle gourd (Lauki)', icon: '🥒' },
+      { id: 'country-eggs', name: 'Free-range country eggs', icon: '🥚', unit: 'eggs' }
     ];
 
     const quantities = Object.fromEntries(products.map(product => [product.id, 0]));
+    const quantityModes = Object.fromEntries(products.map(product => [product.id, '']));
     const productGrid = document.getElementById('product-grid');
     const basketList = document.getElementById('basket-list');
     const status = document.getElementById('form-status');
@@ -635,16 +650,12 @@
       { grams: 100, label: '100 g' },
       { grams: 250, label: '250 g' },
       { grams: 500, label: '500 g' },
-      { grams: 750, label: '750 g' },
-      { grams: 1000, label: '1 kg' },
-      { grams: 1500, label: '1.5 kg' },
-      { grams: 2000, label: '2 kg' },
-      { grams: 3000, label: '3 kg' },
-      { grams: 5000, label: '5 kg' }
+      { grams: 1000, label: '1 kg' }
     ];
 
-    function formatQuantity(grams) {
-      return grams < 1000 ? `${grams} g` : `${Number((grams / 1000).toFixed(2))} kg`;
+    function formatQuantity(product, grams) {
+      if (product.unit === 'eggs') return `${grams} egg${grams === 1 ? '' : 's'}`;
+      return grams < 1000 ? `${grams} g` : `${Number((grams / 1000).toFixed(3))} kg`;
     }
 
     function renderProducts() {
@@ -665,58 +676,84 @@
         name.textContent = product.name;
         const unit = document.createElement('span');
         unit.className = 'product-unit';
-        unit.textContent = 'Choose a quantity';
+        unit.textContent = product.unit === 'eggs' ? 'Number of eggs' : 'Weight';
         info.append(name, unit);
 
         const quantityControl = document.createElement('div');
         quantityControl.className = 'quantity-control';
-        const select = document.createElement('select');
-        select.className = 'quantity-select';
-        select.dataset.quantitySelect = product.id;
-        select.setAttribute('aria-label', `Choose quantity for ${product.name}`);
-        const placeholder = document.createElement('option');
-        placeholder.value = '0';
-        placeholder.textContent = 'Choose quantity';
-        select.append(placeholder);
-        for (const preset of quantityPresets) {
-          const option = document.createElement('option');
-          option.value = String(preset.grams);
-          option.textContent = preset.label;
-          select.append(option);
-        }
-        const customOption = document.createElement('option');
-        customOption.value = 'custom';
-        customOption.textContent = 'Custom amount';
-        select.append(customOption);
-
         const customQuantity = document.createElement('label');
         customQuantity.className = 'custom-quantity';
-        customQuantity.hidden = true;
+        customQuantity.hidden = product.unit !== 'eggs';
         const customInput = document.createElement('input');
         customInput.type = 'number';
         customInput.min = '1';
         customInput.step = '1';
         customInput.inputMode = 'numeric';
-        customInput.placeholder = 'Enter custom grams';
-        customInput.setAttribute('aria-label', `Custom quantity in grams for ${product.name}`);
-        const gramsLabel = document.createElement('span');
-        gramsLabel.setAttribute('aria-hidden', 'true');
-        gramsLabel.textContent = 'g';
-        customQuantity.append(customInput, gramsLabel);
-        quantityControl.append(select, customQuantity);
+        customInput.placeholder = product.unit === 'eggs' ? 'Enter number of eggs' : 'Enter custom grams';
+        customInput.setAttribute('aria-label', product.unit === 'eggs'
+          ? 'Number of free-range country eggs'
+          : `Custom quantity in grams for ${product.name}`);
+        const unitLabel = document.createElement('span');
+        unitLabel.setAttribute('aria-hidden', 'true');
+        unitLabel.textContent = product.unit === 'eggs' ? 'eggs' : 'g';
+        customQuantity.append(customInput, unitLabel);
 
-        select.addEventListener('change', () => {
-          const isCustom = select.value === 'custom';
-          customQuantity.hidden = !isCustom;
-          customInput.required = isCustom;
-          customInput.value = '';
-          quantities[product.id] = isCustom ? 0 : Number(select.value);
-          status.textContent = '';
-          updateOrder();
-        });
+        if (product.unit === 'eggs') {
+          quantityControl.append(customQuantity);
+        } else {
+          const options = document.createElement('div');
+          options.className = 'quantity-options';
+          for (const preset of quantityPresets) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'quantity-option';
+            button.dataset.quantityOption = String(preset.grams);
+            button.setAttribute('aria-pressed', 'false');
+            button.textContent = preset.label;
+            button.addEventListener('click', () => {
+              const nextMode = String(preset.grams);
+              quantityModes[product.id] = quantityModes[product.id] === nextMode ? '' : nextMode;
+              quantities[product.id] = quantityModes[product.id] ? preset.grams : 0;
+              customQuantity.hidden = true;
+              customInput.required = false;
+              customInput.value = '';
+              status.textContent = '';
+              updateOrder();
+            });
+            options.append(button);
+          }
+
+          const customButton = document.createElement('button');
+          customButton.type = 'button';
+          customButton.className = 'quantity-option';
+          customButton.dataset.customAmount = 'true';
+          customButton.setAttribute('aria-pressed', 'false');
+          customButton.textContent = 'Custom';
+          customButton.addEventListener('click', () => {
+            if (quantityModes[product.id] === 'custom') {
+              quantityModes[product.id] = '';
+              quantities[product.id] = 0;
+              customQuantity.hidden = true;
+              customInput.required = false;
+              customInput.value = '';
+            } else {
+              quantityModes[product.id] = 'custom';
+              quantities[product.id] = 0;
+              customQuantity.hidden = false;
+              customInput.required = true;
+              customInput.value = '';
+              customInput.focus();
+            }
+            status.textContent = '';
+            updateOrder();
+          });
+          options.append(customButton);
+          quantityControl.append(options, customQuantity);
+        }
+
         customInput.addEventListener('input', () => {
-          const grams = Number(customInput.value);
-          quantities[product.id] = Number.isInteger(grams) && grams > 0 ? grams : 0;
+          const amount = Number(customInput.value);
+          quantities[product.id] = Number.isInteger(amount) && amount > 0 ? amount : 0;
           status.textContent = '';
           updateOrder();
         });
@@ -749,7 +786,7 @@
           const name = document.createElement('span');
           name.textContent = product.name;
           const quantity = document.createElement('span');
-          quantity.textContent = formatQuantity(quantities[product.id]);
+          quantity.textContent = formatQuantity(product, quantities[product.id]);
           row.append(name, quantity);
           basketList.append(row);
         }
@@ -758,6 +795,12 @@
       for (const product of products) {
         const card = productGrid.querySelector(`[data-product="${product.id}"]`);
         card.classList.toggle('is-selected', quantities[product.id] > 0);
+        for (const button of card.querySelectorAll('.quantity-option')) {
+          const isSelected = button.dataset.customAmount === 'true'
+            ? quantityModes[product.id] === 'custom'
+            : quantityModes[product.id] === button.dataset.quantityOption;
+          button.setAttribute('aria-pressed', String(isSelected));
+        }
       }
     }
 
@@ -788,7 +831,7 @@
       const selected = selectedProducts();
       if (selected.length === 0 && !document.getElementById('order-notes').value.trim()) {
         status.textContent = 'Please add a vegetable or tell us what you need in the note.';
-        document.querySelector('[data-quantity-select]')?.focus();
+        document.querySelector('[data-quantity-option], [data-custom-amount]')?.focus();
         return;
       }
 
@@ -802,7 +845,7 @@
         `Block / Flat: ${flat}`,
         '',
         'Vegetables:',
-        ...selected.map(product => `- ${product.name}: ${formatQuantity(quantities[product.id])}`),
+        ...selected.map(product => `- ${product.name}: ${formatQuantity(product, quantities[product.id])}`),
         ...(notes ? ['', `Other requirements: ${notes}`] : []),
         '',
         'Please confirm availability and total price. Thank you!'
