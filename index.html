@@ -259,9 +259,10 @@
     }
     .product-card {
       min-height: 86px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
       align-items: center;
-      gap: 11px;
+      gap: 10px 11px;
       padding: 12px;
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -277,13 +278,14 @@
       width: 42px;
       height: 42px;
       display: grid;
-      flex: 0 0 42px;
+      grid-column: 1;
+      grid-row: 1;
       place-items: center;
       border-radius: 12px;
       background: var(--green-50);
       font-size: 23px;
     }
-    .product-info { min-width: 0; flex: 1; }
+    .product-info { min-width: 0; grid-column: 2; grid-row: 1; }
     .product-name {
       display: block;
       overflow-wrap: anywhere;
@@ -293,41 +295,48 @@
       line-height: 1.3;
     }
     .product-unit { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
-    .stepper {
+    .quantity-control {
+      display: grid;
+      grid-column: 1 / -1;
+      gap: 7px;
+    }
+    .quantity-select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      color: #314237;
+      font-size: 13px;
+    }
+    .custom-quantity {
       display: flex;
-      flex: 0 0 auto;
       align-items: center;
-      gap: 6px;
-      padding: 4px;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 10px;
       border: 1px solid var(--line);
       border-radius: 10px;
       background: white;
     }
-    .stepper button {
-      width: 27px;
-      height: 27px;
-      display: grid;
-      place-items: center;
-      padding: 0;
+    .custom-quantity[hidden] { display: none; }
+    .custom-quantity input {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 8px 0;
       border: 0;
-      border-radius: 7px;
-      background: var(--green-100);
-      color: var(--green-900);
-      cursor: pointer;
-      font-size: 19px;
-      font-weight: 650;
-      line-height: 1;
-      transition: background .16s ease, color .16s ease;
-    }
-    .stepper button:hover:not(:disabled) { background: var(--green-900); color: white; }
-    .stepper button:disabled { background: #f4f6f3; color: #a7b0a8; cursor: default; }
-    .quantity {
-      min-width: 39px;
+      background: transparent;
       color: #314237;
-      font-size: 11px;
-      font-weight: 750;
-      text-align: center;
-      white-space: nowrap;
+      font: inherit;
+      font-size: 13px;
+    }
+    .custom-quantity input:focus-visible { outline: 0; }
+    .custom-quantity span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
     }
     .no-results {
       grid-column: 1 / -1;
@@ -441,14 +450,13 @@
       .order-layout { grid-template-columns: 1fr; gap: 14px; }
       .catalog-panel { padding: 17px; }
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .product-card { min-height: 104px; align-items: flex-start; flex-wrap: wrap; gap: 8px; padding: 10px; }
-      .product-icon { width: 36px; height: 36px; flex-basis: 36px; font-size: 20px; }
+      .product-card { min-height: 124px; gap: 8px; padding: 10px; }
+      .product-icon { width: 36px; height: 36px; font-size: 20px; }
       .product-info { min-height: 36px; display: flex; flex-direction: column; justify-content: center; }
       .product-name { font-size: 12px; }
       .product-unit { margin-top: 2px; }
-      .stepper { width: 100%; justify-content: space-between; }
-      .stepper button { width: 30px; height: 28px; }
-      .quantity { flex: 1; font-size: 12px; }
+      .quantity-select { min-height: 38px; padding: 7px 8px; font-size: 12px; }
+      .custom-quantity input { min-height: 36px; }
       .checkout-panel { position: static; padding: 18px; }
       .checkout-submit { display: none; }
       .mobile-order-bar {
@@ -482,8 +490,7 @@
     @media (max-width: 360px) {
       .nav, .page { width: calc(100% - 22px); }
       .product-grid { grid-template-columns: 1fr; }
-      .product-card { min-height: 74px; align-items: center; flex-wrap: nowrap; }
-      .stepper { width: auto; }
+      .product-card { min-height: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -533,7 +540,7 @@
           <p class="eyebrow">Simple, fresh, sorted</p>
           <h2 id="order-title">Build your basket</h2>
         </div>
-        <p>Each + adds 250 g and − removes 250 g. We’ll confirm availability and prices on WhatsApp.</p>
+        <p>Choose a preset amount or select Custom amount to enter the grams you need. We’ll confirm availability and prices on WhatsApp.</p>
       </div>
 
       <form id="order-form">
@@ -624,8 +631,19 @@
     const basketList = document.getElementById('basket-list');
     const status = document.getElementById('form-status');
 
-    function formatQuantity(steps) {
-      const grams = steps * 250;
+    const quantityPresets = [
+      { grams: 100, label: '100 g' },
+      { grams: 250, label: '250 g' },
+      { grams: 500, label: '500 g' },
+      { grams: 750, label: '750 g' },
+      { grams: 1000, label: '1 kg' },
+      { grams: 1500, label: '1.5 kg' },
+      { grams: 2000, label: '2 kg' },
+      { grams: 3000, label: '3 kg' },
+      { grams: 5000, label: '5 kg' }
+    ];
+
+    function formatQuantity(grams) {
       return grams < 1000 ? `${grams} g` : `${Number((grams / 1000).toFixed(2))} kg`;
     }
 
@@ -647,30 +665,63 @@
         name.textContent = product.name;
         const unit = document.createElement('span');
         unit.className = 'product-unit';
-        unit.textContent = '250 g per tap';
+        unit.textContent = 'Choose a quantity';
         info.append(name, unit);
 
-        const stepper = document.createElement('span');
-        stepper.className = 'stepper';
-        const decrease = document.createElement('button');
-        decrease.type = 'button';
-        decrease.dataset.action = 'decrease';
-        decrease.dataset.product = product.id;
-        decrease.setAttribute('aria-label', `Remove 250 grams of ${product.name}`);
-        decrease.textContent = '−';
-        const output = document.createElement('output');
-        output.className = 'quantity';
-        output.dataset.quantity = product.id;
-        output.setAttribute('aria-label', `${product.name} quantity`);
-        output.textContent = 'Add';
-        const increase = document.createElement('button');
-        increase.type = 'button';
-        increase.dataset.action = 'increase';
-        increase.dataset.product = product.id;
-        increase.setAttribute('aria-label', `Add 250 grams of ${product.name}`);
-        increase.textContent = '+';
-        stepper.append(decrease, output, increase);
-        card.append(icon, info, stepper);
+        const quantityControl = document.createElement('div');
+        quantityControl.className = 'quantity-control';
+        const select = document.createElement('select');
+        select.className = 'quantity-select';
+        select.dataset.quantitySelect = product.id;
+        select.setAttribute('aria-label', `Choose quantity for ${product.name}`);
+        const placeholder = document.createElement('option');
+        placeholder.value = '0';
+        placeholder.textContent = 'Choose quantity';
+        select.append(placeholder);
+        for (const preset of quantityPresets) {
+          const option = document.createElement('option');
+          option.value = String(preset.grams);
+          option.textContent = preset.label;
+          select.append(option);
+        }
+        const customOption = document.createElement('option');
+        customOption.value = 'custom';
+        customOption.textContent = 'Custom amount';
+        select.append(customOption);
+
+        const customQuantity = document.createElement('label');
+        customQuantity.className = 'custom-quantity';
+        customQuantity.hidden = true;
+        const customInput = document.createElement('input');
+        customInput.type = 'number';
+        customInput.min = '1';
+        customInput.step = '1';
+        customInput.inputMode = 'numeric';
+        customInput.placeholder = 'Enter custom grams';
+        customInput.setAttribute('aria-label', `Custom quantity in grams for ${product.name}`);
+        const gramsLabel = document.createElement('span');
+        gramsLabel.setAttribute('aria-hidden', 'true');
+        gramsLabel.textContent = 'g';
+        customQuantity.append(customInput, gramsLabel);
+        quantityControl.append(select, customQuantity);
+
+        select.addEventListener('change', () => {
+          const isCustom = select.value === 'custom';
+          customQuantity.hidden = !isCustom;
+          customInput.required = isCustom;
+          customInput.value = '';
+          quantities[product.id] = isCustom ? 0 : Number(select.value);
+          status.textContent = '';
+          updateOrder();
+        });
+        customInput.addEventListener('input', () => {
+          const grams = Number(customInput.value);
+          quantities[product.id] = Number.isInteger(grams) && grams > 0 ? grams : 0;
+          status.textContent = '';
+          updateOrder();
+        });
+
+        card.append(icon, info, quantityControl);
         productGrid.append(card);
       }
     }
@@ -706,24 +757,9 @@
 
       for (const product of products) {
         const card = productGrid.querySelector(`[data-product="${product.id}"]`);
-        const steps = quantities[product.id];
-        card.classList.toggle('is-selected', steps > 0);
-        card.querySelector('[data-quantity]').textContent = steps > 0 ? formatQuantity(steps) : 'Add';
-        card.querySelector('[data-action="decrease"]').disabled = steps === 0;
+        card.classList.toggle('is-selected', quantities[product.id] > 0);
       }
     }
-
-    productGrid.addEventListener('click', event => {
-      const button = event.target.closest('button[data-action]');
-      if (!button) return;
-
-      const current = quantities[button.dataset.product];
-      quantities[button.dataset.product] = button.dataset.action === 'increase'
-        ? current + 1
-        : Math.max(0, current - 1);
-      status.textContent = '';
-      updateOrder();
-    });
 
     document.getElementById('product-search').addEventListener('input', event => {
       const query = event.target.value.trim().toLocaleLowerCase();
@@ -752,7 +788,7 @@
       const selected = selectedProducts();
       if (selected.length === 0 && !document.getElementById('order-notes').value.trim()) {
         status.textContent = 'Please add a vegetable or tell us what you need in the note.';
-        document.querySelector('[data-action="increase"]:not(:disabled)')?.focus();
+        document.querySelector('[data-quantity-select]')?.focus();
         return;
       }
 
