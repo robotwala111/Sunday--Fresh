@@ -553,7 +553,7 @@
           <p class="eyebrow">Simple, fresh, sorted</p>
           <h2 id="order-title">Build your basket</h2>
         </div>
-        <p>Tap a weight to add it, or choose Custom to enter grams. Enter the number of eggs or corn pieces you want. We’ll confirm availability and prices on WhatsApp.</p>
+        <p>Tap a weight to add it, or choose Custom to enter grams. Enter the number of eggs, sweet corn, or bottle gourd pieces you want. We’ll confirm availability and prices on WhatsApp.</p>
       </div>
 
       <form id="order-form">
@@ -636,7 +636,7 @@
       { id: 'sweet-corn', name: 'Sweet corn', icon: '🌽', unit: 'piece' },
       { id: 'capsicum', name: 'Green capsicum', icon: '🫑' },
       { id: 'cluster-beans', name: 'Cluster beans (Guar)', icon: '🌿' },
-      { id: 'bottle-gourd', name: 'Bottle gourd (Lauki)', icon: '🥒' },
+      { id: 'bottle-gourd', name: 'Bottle gourd (Lauki)', icon: '🥒', unit: 'piece' },
       { id: 'coriander', name: 'Coriander (Dhania)', icon: '🌿' },
       { id: 'country-eggs', name: 'Free-range country eggs', icon: '🥚', unit: 'egg' }
     ];
@@ -694,7 +694,7 @@
         customInput.setAttribute('aria-label', product.unit === 'egg'
           ? 'Number of free-range country eggs'
           : product.unit === 'piece'
-            ? 'Number of sweet corn pieces'
+            ? `Number of ${product.name.toLowerCase()} pieces`
             : `Custom quantity in grams for ${product.name}`);
         const unitLabel = document.createElement('span');
         unitLabel.setAttribute('aria-hidden', 'true');
