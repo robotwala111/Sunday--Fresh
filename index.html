@@ -533,7 +533,7 @@
           <p class="eyebrow">Simple, fresh, sorted</p>
           <h2 id="order-title">Build your basket</h2>
         </div>
-        <p>Tap + or − to choose how much you need. We’ll confirm availability and prices with you on WhatsApp.</p>
+        <p>Each + adds 250 g and − removes 250 g. We’ll confirm availability and prices on WhatsApp.</p>
       </div>
 
       <form id="order-form">
@@ -647,7 +647,7 @@
         name.textContent = product.name;
         const unit = document.createElement('span');
         unit.className = 'product-unit';
-        unit.textContent = '250 g steps';
+        unit.textContent = '250 g per tap';
         info.append(name, unit);
 
         const stepper = document.createElement('span');
