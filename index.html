@@ -1,1 +1,781 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunday Fresh | Order vegetables</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f7ef;color:#203b29;font:16px system-ui}main{max-width:720px;margin:auto;padding:16px 16px 110px}header{background:#205c38;color:white;padding:24px;border-radius:20px}h1{margin:0;font-size:32px}p{line-height:1.5}h2{font-size:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item,section{background:white;border:1px solid #dde5d8;border-radius:14px;padding:14px}.item:focus-within{border-color:#267b46}.emoji{display:block;width:100%;height:88px;background:#f0f6e9;border-radius:12px}.emoji svg{display:block;height:100%;width:100%}.item label{min-height:44px}.item:has(select option:checked:not([value="0"])){border-color:#459a42;background:#fafff6}.item label{display:block;font-weight:700;margin:6px 0}input,select,textarea{min-width:0;width:100%;font:inherit;padding:11px;border:1px solid #b9c9b9;border-radius:9px;background:white;color:#203b29}section{margin-top:16px}section label{display:block;margin:12px 0 5px}footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px 16px 16px;box-shadow:0 -3px 18px #0001}button{width:100%;max-width:688px;display:block;margin:6px auto 0;background:#167b43;color:white;border:0;border-radius:12px;padding:15px;font:bold 17px system-ui;cursor:pointer}#count{text-align:center;font-size:14px}small{color:#526553}.custom{margin-top:7px} [hidden]{display:none!important}@media(max-width:380px){main{padding:12px 10px 115px}.item{padding:10px}.item label{font-size:14px}}header{background:linear-gradient(135deg,#183f2a,#327746);padding:26px 22px}header .eyebrow{font-size:12px;letter-spacing:1.7px;font-weight:700;color:#d8edbc}header h1{margin:8px 0;font-size:36px}header .tagline{font-size:23px;font-weight:700;line-height:1.25;margin:8px 0}header p{margin:10px 0;color:#edf6e9}.benefits{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.benefits div{background:#fff;border:1px solid #dde5d8;border-radius:12px;padding:12px;font-size:13px}.benefits strong{display:block;font-size:14px;margin-bottom:3px}.welcome{background:#e8f0d9;border-radius:12px;padding:12px 15px;font-size:14px;line-height:1.5}.ordersteps{font-size:13px;color:#526553;margin:8px 0 16px} </style><main><header><div class="eyebrow">EVERY SUNDAY • SJR SOCIETY</div><h1>🌱 Sunday Fresh</h1><div class="tagline">From the farm to your doorstep.</div><p>Fresh vegetables for your weekly cooking, sourced directly from local farmers.</p><p>Shop at our Sunday morning stall or order from the comfort of your home.</p></header><div class="benefits"><div><strong>🌿 Farm-fresh produce</strong>Freshness comes first</div><div><strong>🤝 Support local farmers</strong>Direct sourcing</div><div><strong>🛒 Fair prices</strong>Final prices confirmed before delivery</div><div><strong>🏠 Doorstep delivery</strong>Within our community</div></div><div class="welcome"><strong>Thank you, SJR residents!</strong><br>Your support and interest in our recent poll inspired us to bring Sunday Fresh to our community.</div><form id="order"><h2>Build your weekly vegetable basket</h2><div class="ordersteps">Choose vegetables → Select quantities → Send via WhatsApp</div><small>Illustrations are representative of the produce.</small><p>Select the quantity you need. Prices and availability will be confirmed on WhatsApp.</p><div class="grid" id="items"></div><section><h2>Delivery details</h2><label for="name">Your name</label><input id="name" required autocomplete="name"><label for="flat">Block & flat number</label><input id="flat" required placeholder="e.g. C-101"><label for="notes">Additional vegetables or comments (optional)</label><textarea id="notes" rows="3" placeholder="Need something not listed? Enter vegetable names and quantities, e.g. Onion – 1 kg."></textarea><p><small>Your details are sent only when you choose to send the prepared WhatsApp message.</small></p></section><footer><div id="count" aria-live="polite">0 vegetables selected</div><button type="submit">Send Order via WhatsApp</button></footer></form></main><script>const products=[["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"55\" rx=\"33\" ry=\"29\" fill=\"#e94b36\" transform=\"rotate(0 50 55)\"/><ellipse cx=\"37\" cy=\"44\" rx=\"12\" ry=\"7\" fill=\"#ff8671\" transform=\"rotate(-25 37 44)\"/><path d=\"M50 32 L38 20 48 25 53 13 57 27 70 23 61 35 49 30 38 36 Z\" fill=\"#32773b\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Tomato"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M77 24 Q70 35 42 41 Q15 49 13 76 Q35 64 57 61 Q85 53 85 31 Z\" fill=\"#2e913e\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M78 28 Q88 17 79 10\" fill=\"none\" stroke=\"#386d2b\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 65 Q43 49 67 43\" fill=\"none\" stroke=\"#8bc65c\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Green chilli"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><ellipse cx=\"48\" cy=\"58\" rx=\"25\" ry=\"35\" fill=\"#66358b\" transform=\"rotate(35 48 58)\"/><ellipse cx=\"39\" cy=\"53\" rx=\"7\" ry=\"19\" fill=\"#9a64ad\" transform=\"rotate(35 39 53)\"/><path d=\"M64 24 L49 28 58 39 69 34 79 39 78 24 69 19 Z\" fill=\"#438247\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M70 23 L76 12\" fill=\"none\" stroke=\"#438247\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Brinjal"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M24 22 L34 24 Q38 47 26 82 Q19 50 24 22 Z\" fill=\"#4b963d\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M29 29 L26 70\" fill=\"none\" stroke=\"#a4cc73\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M42 22 L52 24 Q56 47 44 82 Q37 50 42 22 Z\" fill=\"#79b64b\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M47 29 L44 70\" fill=\"none\" stroke=\"#a4cc73\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M60 22 L70 24 Q74 47 62 82 Q55 50 60 22 Z\" fill=\"#4b963d\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M65 29 L62 70\" fill=\"none\" stroke=\"#a4cc73\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Ladies finger (Okra)"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M17 68 Q32 17 67 18\" fill=\"none\" stroke=\"#378f46\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M17 68 Q32 17 67 18\" fill=\"none\" stroke=\"#83bc64\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 80 Q46 30 84 24\" fill=\"none\" stroke=\"#378f46\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 80 Q46 30 84 24\" fill=\"none\" stroke=\"#83bc64\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48 82 Q62 49 88 45\" fill=\"none\" stroke=\"#378f46\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48 82 Q62 49 88 45\" fill=\"none\" stroke=\"#83bc64\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Fresh green beans"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M34 28 Q50 21 65 35 Q57 61 27 86 Q24 64 34 28 Z\" fill=\"#ef872e\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M46 30 L35 10 M49 30 L52 6 M53 31 L67 13\" fill=\"none\" stroke=\"#398b42\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M33 46 l12 4 M30 61 l9 3\" fill=\"none\" stroke=\"#c86c29\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Carrot"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"52\" rx=\"17\" ry=\"39\" fill=\"#397b38\" transform=\"rotate(45 50 52)\"/><ellipse cx=\"45\" cy=\"47\" rx=\"8\" ry=\"29\" fill=\"#74a84c\" transform=\"rotate(45 45 47)\"/><ellipse cx=\"32\" cy=\"65\" rx=\"1.5\" ry=\"2\" fill=\"#b3ce79\" transform=\"rotate(0 32 65)\"/><ellipse cx=\"43\" cy=\"53\" rx=\"1.5\" ry=\"2\" fill=\"#b3ce79\" transform=\"rotate(0 43 53)\"/><ellipse cx=\"54\" cy=\"46\" rx=\"1.5\" ry=\"2\" fill=\"#b3ce79\" transform=\"rotate(0 54 46)\"/><ellipse cx=\"65\" cy=\"36\" rx=\"1.5\" ry=\"2\" fill=\"#b3ce79\" transform=\"rotate(0 65 36)\"/></svg>", "Cucumber"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M50 83 Q50 51 28 30\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"28\" cy=\"30\" rx=\"7\" ry=\"15\" fill=\"#499b42\" transform=\"rotate(-40 28 30)\"/><ellipse cx=\"20\" cy=\"39\" rx=\"7\" ry=\"15\" fill=\"#6cb34b\" transform=\"rotate(-75 20 39)\"/><ellipse cx=\"36\" cy=\"39\" rx=\"7\" ry=\"15\" fill=\"#36863c\" transform=\"rotate(-5 36 39)\"/><path d=\"M50 83 Q50 51 43 23\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"43\" cy=\"23\" rx=\"7\" ry=\"15\" fill=\"#499b42\" transform=\"rotate(-15 43 23)\"/><ellipse cx=\"35\" cy=\"32\" rx=\"7\" ry=\"15\" fill=\"#6cb34b\" transform=\"rotate(-50 35 32)\"/><ellipse cx=\"51\" cy=\"32\" rx=\"7\" ry=\"15\" fill=\"#36863c\" transform=\"rotate(20 51 32)\"/><path d=\"M50 83 Q50 51 58 22\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"58\" cy=\"22\" rx=\"7\" ry=\"15\" fill=\"#499b42\" transform=\"rotate(15 58 22)\"/><ellipse cx=\"50\" cy=\"31\" rx=\"7\" ry=\"15\" fill=\"#6cb34b\" transform=\"rotate(-20 50 31)\"/><ellipse cx=\"66\" cy=\"31\" rx=\"7\" ry=\"15\" fill=\"#36863c\" transform=\"rotate(50 66 31)\"/><path d=\"M50 83 Q50 51 72 34\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"72\" cy=\"34\" rx=\"7\" ry=\"15\" fill=\"#499b42\" transform=\"rotate(38 72 34)\"/><ellipse cx=\"64\" cy=\"43\" rx=\"7\" ry=\"15\" fill=\"#6cb34b\" transform=\"rotate(3 64 43)\"/><ellipse cx=\"80\" cy=\"43\" rx=\"7\" ry=\"15\" fill=\"#36863c\" transform=\"rotate(73 80 43)\"/><path d=\"M50 83 Q50 51 35 45\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"35\" cy=\"45\" rx=\"7\" ry=\"15\" fill=\"#499b42\" transform=\"rotate(-55 35 45)\"/><ellipse cx=\"27\" cy=\"54\" rx=\"7\" ry=\"15\" fill=\"#6cb34b\" transform=\"rotate(-90 27 54)\"/><ellipse cx=\"43\" cy=\"54\" rx=\"7\" ry=\"15\" fill=\"#36863c\" transform=\"rotate(-20 43 54)\"/><path d=\"M50 83 Q50 51 63 46\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"63\" cy=\"46\" rx=\"7\" ry=\"15\" fill=\"#499b42\" transform=\"rotate(55 63 46)\"/><ellipse cx=\"55\" cy=\"55\" rx=\"7\" ry=\"15\" fill=\"#6cb34b\" transform=\"rotate(20 55 55)\"/><ellipse cx=\"71\" cy=\"55\" rx=\"7\" ry=\"15\" fill=\"#36863c\" transform=\"rotate(90 71 55)\"/></svg>", "Methi (Fenugreek)"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M50 83 Q50 51 28 30\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"28\" cy=\"30\" rx=\"13\" ry=\"21\" fill=\"#64a94c\" transform=\"rotate(-40 28 30)\"/><path d=\"M28 20 L50 80\" fill=\"none\" stroke=\"#a4c876\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 43 23\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"43\" cy=\"23\" rx=\"13\" ry=\"21\" fill=\"#397c37\" transform=\"rotate(-15 43 23)\"/><path d=\"M43 13 L50 80\" fill=\"none\" stroke=\"#a4c876\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 58 22\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"58\" cy=\"22\" rx=\"13\" ry=\"21\" fill=\"#64a94c\" transform=\"rotate(15 58 22)\"/><path d=\"M58 12 L50 80\" fill=\"none\" stroke=\"#a4c876\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 72 34\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"72\" cy=\"34\" rx=\"13\" ry=\"21\" fill=\"#397c37\" transform=\"rotate(38 72 34)\"/><path d=\"M72 24 L50 80\" fill=\"none\" stroke=\"#a4c876\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 35 45\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"35\" cy=\"45\" rx=\"13\" ry=\"21\" fill=\"#64a94c\" transform=\"rotate(-55 35 45)\"/><path d=\"M35 35 L50 80\" fill=\"none\" stroke=\"#a4c876\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 63 46\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"63\" cy=\"46\" rx=\"13\" ry=\"21\" fill=\"#397c37\" transform=\"rotate(55 63 46)\"/><path d=\"M63 36 L50 80\" fill=\"none\" stroke=\"#a4c876\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Leafy vegetables (assorted)"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M22 12 L49 87\" fill=\"none\" stroke=\"#668c37\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M22 12 L49 87\" fill=\"none\" stroke=\"#a0bb64\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 10 L65 85\" fill=\"none\" stroke=\"#668c37\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 10 L65 85\" fill=\"none\" stroke=\"#a0bb64\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M65 13 L82 76\" fill=\"none\" stroke=\"#668c37\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M65 13 L82 76\" fill=\"none\" stroke=\"#a0bb64\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Drumstick (Moringa pods)"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><ellipse cx=\"48\" cy=\"54\" rx=\"32\" ry=\"26\" fill=\"#c99b60\" transform=\"rotate(-20 48 54)\"/><ellipse cx=\"35\" cy=\"43\" rx=\"15\" ry=\"8\" fill=\"#e0b87f\" transform=\"rotate(-20 35 43)\"/><ellipse cx=\"30\" cy=\"54\" rx=\"3\" ry=\"2\" fill=\"#98703e\" transform=\"rotate(0 30 54)\"/><ellipse cx=\"55\" cy=\"40\" rx=\"3\" ry=\"2\" fill=\"#98703e\" transform=\"rotate(0 55 40)\"/><ellipse cx=\"68\" cy=\"59\" rx=\"3\" ry=\"2\" fill=\"#98703e\" transform=\"rotate(0 68 59)\"/><ellipse cx=\"43\" cy=\"70\" rx=\"3\" ry=\"2\" fill=\"#98703e\" transform=\"rotate(0 43 70)\"/></svg>", "Potato"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M50 83 Q50 51 28 30\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 15 l6 5 -1 4 5 4 -3 4 3 5 -10 9 -10 -9 3 -5 -3 -4 5 -4 -1 -4 Z\" fill=\"#388c58\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 20 v23\" fill=\"none\" stroke=\"#9aca87\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 43 23\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M43 8 l6 5 -1 4 5 4 -3 4 3 5 -10 9 -10 -9 3 -5 -3 -4 5 -4 -1 -4 Z\" fill=\"#388c58\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M43 13 v23\" fill=\"none\" stroke=\"#9aca87\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 58 22\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M58 7 l6 5 -1 4 5 4 -3 4 3 5 -10 9 -10 -9 3 -5 -3 -4 5 -4 -1 -4 Z\" fill=\"#388c58\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M58 12 v23\" fill=\"none\" stroke=\"#9aca87\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 72 34\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M72 19 l6 5 -1 4 5 4 -3 4 3 5 -10 9 -10 -9 3 -5 -3 -4 5 -4 -1 -4 Z\" fill=\"#388c58\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M72 24 v23\" fill=\"none\" stroke=\"#9aca87\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 35 45\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M35 30 l6 5 -1 4 5 4 -3 4 3 5 -10 9 -10 -9 3 -5 -3 -4 5 -4 -1 -4 Z\" fill=\"#388c58\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M35 35 v23\" fill=\"none\" stroke=\"#9aca87\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 83 Q50 51 63 46\" fill=\"none\" stroke=\"#648c35\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M63 31 l6 5 -1 4 5 4 -3 4 3 5 -10 9 -10 -9 3 -5 -3 -4 5 -4 -1 -4 Z\" fill=\"#388c58\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M63 36 v23\" fill=\"none\" stroke=\"#9aca87\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Mint (Pudina)"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><ellipse cx=\"50\" cy=\"48\" rx=\"18\" ry=\"36\" fill=\"#f1c43f\" transform=\"rotate(20 50 48)\"/><ellipse cx=\"34.5\" cy=\"23\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 34.5 23)\"/><ellipse cx=\"41.5\" cy=\"23\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 41.5 23)\"/><ellipse cx=\"48.5\" cy=\"23\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 48.5 23)\"/><ellipse cx=\"55.5\" cy=\"23\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 55.5 23)\"/><ellipse cx=\"36.0\" cy=\"31\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 36.0 31)\"/><ellipse cx=\"43.0\" cy=\"31\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 43.0 31)\"/><ellipse cx=\"50.0\" cy=\"31\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 50.0 31)\"/><ellipse cx=\"57.0\" cy=\"31\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 57.0 31)\"/><ellipse cx=\"37.5\" cy=\"39\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 37.5 39)\"/><ellipse cx=\"44.5\" cy=\"39\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 44.5 39)\"/><ellipse cx=\"51.5\" cy=\"39\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 51.5 39)\"/><ellipse cx=\"58.5\" cy=\"39\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 58.5 39)\"/><ellipse cx=\"39.0\" cy=\"47\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 39.0 47)\"/><ellipse cx=\"46.0\" cy=\"47\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 46.0 47)\"/><ellipse cx=\"53.0\" cy=\"47\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 53.0 47)\"/><ellipse cx=\"60.0\" cy=\"47\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 60.0 47)\"/><ellipse cx=\"40.5\" cy=\"55\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 40.5 55)\"/><ellipse cx=\"47.5\" cy=\"55\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 47.5 55)\"/><ellipse cx=\"54.5\" cy=\"55\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 54.5 55)\"/><ellipse cx=\"61.5\" cy=\"55\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 61.5 55)\"/><ellipse cx=\"42.0\" cy=\"63\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 42.0 63)\"/><ellipse cx=\"49.0\" cy=\"63\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 49.0 63)\"/><ellipse cx=\"56.0\" cy=\"63\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 56.0 63)\"/><ellipse cx=\"63.0\" cy=\"63\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 63.0 63)\"/><ellipse cx=\"43.5\" cy=\"71\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 43.5 71)\"/><ellipse cx=\"50.5\" cy=\"71\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 50.5 71)\"/><ellipse cx=\"57.5\" cy=\"71\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 57.5 71)\"/><ellipse cx=\"64.5\" cy=\"71\" rx=\"3\" ry=\"3.5\" fill=\"#ffe17a\" transform=\"rotate(0 64.5 71)\"/><path d=\"M26 36 Q25 72 44 86 Q65 77 76 42 Q48 57 44 82 Q38 53 26 36 Z\" fill=\"#4b983f\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Sweet corn"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M48 29 Q20 16 19 47 Q15 76 36 79 Q50 89 60 77 Q84 80 82 48 Q81 18 56 29 Z\" fill=\"#388d39\" stroke=\"none\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"35\" cy=\"49\" rx=\"8\" ry=\"20\" fill=\"#71b34d\" transform=\"rotate(-8 35 49)\"/><path d=\"M51 31 Q46 16 58 12\" fill=\"none\" stroke=\"#306c30\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Green capsicum"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M15 72 Q27 37 70 20 L74 26 Q43 48 15 72 Z\" fill=\"#83ad45\" stroke=\"#568a39\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M30 82 Q43 46 82 30 L85 36 Q59 61 30 82 Z\" fill=\"#83ad45\" stroke=\"#568a39\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 51 Q28 24 53 14 L58 20 Q36 39 12 51 Z\" fill=\"#83ad45\" stroke=\"#568a39\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Cluster beans (Guar)"], ["<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M43 19 Q38 36 28 49 Q12 77 39 84 Q75 91 79 66 Q81 49 63 37 Q55 30 57 19 Z\" fill=\"#b7cf80\" stroke=\"#83a454\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M50 20 L51 10\" fill=\"none\" stroke=\"#638646\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M37 51 Q23 70 42 76\" fill=\"none\" stroke=\"#dce8b1\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "Bottle gourd (Lauki)"]];const items=document.getElementById('items');products.forEach(([emoji,name],i)=>{const el=document.createElement('div');el.className='item';el.innerHTML=`<span class="emoji" aria-hidden="true">${emoji}</span><label for="q${i}">${name}</label><select id="q${i}"><option value="0">Select quantity</option>${[0.1,0.25,0.5,0.75,1,1.5,2,3,5].map(v=>`<option value="${v}">${v<1?v*1000+' g':v+' kg'}</option>`).join('')}<option value="custom">Custom kg</option></select><input class="custom" id="c${i}" type="number" min="0.01" step="any" placeholder="Weight in kg" aria-label="Custom weight for ${name}" hidden>`;items.append(el);el.querySelector('select').addEventListener('change',()=>{const c=el.querySelector('input');c.hidden=el.querySelector('select').value!=='custom';c.required=!c.hidden;update()});el.querySelector('input').addEventListener('input',update)});function selected(){return products.map((p,i)=>{const v=document.getElementById('q'+i).value;return [p[1],Number(v==='custom'?document.getElementById('c'+i).value:v)]}).filter(p=>p[1]>0&&Number.isFinite(p[1]))}function update(){document.getElementById('count').textContent=selected().length+' vegetables selected'}document.getElementById('order').addEventListener('submit',e=>{e.preventDefault();const list=selected();if(!list.length&&!document.getElementById('notes').value.trim()){alert('Please select a vegetable or enter your requirements in the comments.');return}const name=document.getElementById('name').value.trim(),flat=document.getElementById('flat').value.trim();if(!name||!flat){alert('Please enter your name and flat number.');return}const notes=document.getElementById('notes').value.trim();const msg=['Sunday Fresh – New Order','Name: '+name,'Block / Flat: '+flat,'','Vegetables:',...list.map(([n,q])=>'- '+n+': '+q+' kg'),'',...(notes?['Other requirements: '+notes]:[]),'Doorstep delivery requested. Please confirm availability and total price.'].join('\n');location.href='https://wa.me/919108350290?text='+encodeURIComponent(msg)});</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174c32">
+  <meta name="description" content="Order farm-fresh vegetables for Sunday delivery in SJR Society.">
+  <title>Sunday Fresh | Farm-fresh vegetables, delivered</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --green-950: #123b28;
+      --green-900: #174c32;
+      --green-700: #267345;
+      --green-600: #32834e;
+      --green-100: #eaf3e9;
+      --green-50: #f5f8f2;
+      --ink: #1d2b22;
+      --muted: #66746a;
+      --line: #e2e9e1;
+      --white: #fff;
+      --radius: 20px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { margin: 0; background: #fbfcf9; color: var(--ink); }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #8ccf79;
+      outline-offset: 3px;
+    }
+
+    .site-header {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      border-bottom: 1px solid #e8ede7;
+      background: rgb(255 255 255 / 94%);
+      backdrop-filter: blur(12px);
+    }
+    .nav {
+      width: min(1180px, calc(100% - 40px));
+      min-height: 72px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--green-950);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green-900);
+      color: white;
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand small {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 1.15px;
+      text-transform: uppercase;
+    }
+    .nav-order {
+      padding: 11px 17px;
+      border-radius: 999px;
+      background: var(--green-900);
+      color: white;
+      font-size: 14px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .nav-order:hover { background: var(--green-700); transform: translateY(-1px); }
+
+    .page {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .82fr);
+      align-items: center;
+      gap: clamp(32px, 6vw, 82px);
+      padding: 54px 0 64px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      color: var(--green-700);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      width: 20px;
+      height: 2px;
+      background: #83b856;
+      content: "";
+    }
+    h1 {
+      max-width: 600px;
+      margin: 0;
+      color: var(--green-950);
+      font-size: clamp(40px, 5.2vw, 66px);
+      font-weight: 780;
+      letter-spacing: -3.4px;
+      line-height: 1.04;
+    }
+    .hero-copy > p {
+      max-width: 490px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 27px;
+    }
+    .primary-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: var(--green-900);
+      color: white;
+      font-size: 15px;
+      font-weight: 750;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgb(23 76 50 / 14%);
+      transition: background .18s ease, transform .18s ease;
+    }
+    .primary-link:hover { background: var(--green-700); transform: translateY(-1px); }
+    .primary-link svg { width: 19px; height: 19px; }
+    .delivery-note { color: var(--muted); font-size: 13px; font-weight: 600; }
+    .poster-frame {
+      overflow: hidden;
+      max-width: 430px;
+      justify-self: end;
+      border: 8px solid white;
+      border-radius: 25px;
+      background: #f5f3e8;
+      box-shadow: 0 20px 55px rgb(31 55 38 / 15%);
+      transform: rotate(1deg);
+    }
+    .poster-frame img { display: block; width: 100%; height: auto; }
+
+    .order-section {
+      padding: 46px 0 88px;
+      border-top: 1px solid var(--line);
+    }
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+    .section-heading .eyebrow { margin-bottom: 10px; }
+    h2 {
+      margin: 0;
+      color: var(--green-950);
+      font-size: clamp(28px, 3.4vw, 38px);
+      letter-spacing: -1.5px;
+      line-height: 1.15;
+    }
+    .section-heading p {
+      max-width: 350px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .order-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(290px, .82fr);
+      align-items: start;
+      gap: 22px;
+    }
+    .catalog-panel, .checkout-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white;
+      box-shadow: 0 8px 30px rgb(26 58 36 / 4%);
+    }
+    .catalog-panel { padding: clamp(18px, 3vw, 28px); }
+    .catalog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .catalog-top h3, .checkout-panel h3 {
+      margin: 0;
+      color: var(--green-950);
+      font-size: 18px;
+      letter-spacing: -.4px;
+    }
+    .selection-count {
+      color: var(--green-700);
+      font-size: 13px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .search-wrap { position: relative; margin-bottom: 18px; }
+    .search-wrap svg {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      width: 18px;
+      height: 18px;
+      color: #78877b;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+    .search-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px 11px 42px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fcfdfb;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .search-input::placeholder { color: #89958b; }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .product-card {
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      transition: border-color .16s ease, background .16s ease;
+    }
+    .product-card.is-selected {
+      border-color: #9dc79e;
+      background: #f8fcf6;
+    }
+    .product-card[hidden] { display: none; }
+    .product-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      flex: 0 0 42px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green-50);
+      font-size: 23px;
+    }
+    .product-info { min-width: 0; flex: 1; }
+    .product-name {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #26372b;
+      font-size: 13px;
+      font-weight: 720;
+      line-height: 1.3;
+    }
+    .product-unit { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .stepper {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+    }
+    .stepper button {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 7px;
+      background: var(--green-100);
+      color: var(--green-900);
+      cursor: pointer;
+      font-size: 19px;
+      font-weight: 650;
+      line-height: 1;
+      transition: background .16s ease, color .16s ease;
+    }
+    .stepper button:hover:not(:disabled) { background: var(--green-900); color: white; }
+    .stepper button:disabled { background: #f4f6f3; color: #a7b0a8; cursor: default; }
+    .quantity {
+      min-width: 39px;
+      color: #314237;
+      font-size: 11px;
+      font-weight: 750;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .no-results {
+      grid-column: 1 / -1;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .checkout-panel {
+      position: sticky;
+      top: 94px;
+      padding: 23px;
+    }
+    .checkout-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .checkout-title span {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--green-100);
+      color: var(--green-900);
+      font-size: 17px;
+    }
+    .basket-list {
+      display: grid;
+      gap: 10px;
+      max-height: 190px;
+      overflow: auto;
+      padding: 15px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+    .basket-empty { margin: 0; padding: 6px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .basket-row { display: flex; justify-content: space-between; gap: 12px; color: #34443a; font-size: 13px; }
+    .basket-row span:last-child { color: var(--green-900); font-weight: 750; white-space: nowrap; }
+    .details-heading { margin: 18px 0 12px; color: var(--green-950); font-size: 14px; font-weight: 760; }
+    .field { display: grid; gap: 6px; margin-top: 12px; }
+    .field label { color: #536258; font-size: 12px; font-weight: 700; }
+    .field input, .field textarea {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfdfb;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .field textarea { min-height: 75px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: #9aa49c; }
+    .price-note { margin: 13px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .checkout-submit {
+      width: 100%;
+      min-height: 49px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 17px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 11px;
+      background: #16834a;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 780;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .checkout-submit:hover { background: #116d3d; transform: translateY(-1px); }
+    .checkout-submit svg { width: 19px; height: 19px; }
+    .form-status { min-height: 18px; margin: 9px 0 0; color: #a34230; font-size: 12px; line-height: 1.5; }
+    .mobile-order-bar { display: none; }
+    .site-footer {
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); gap: 28px; }
+      .order-layout { grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; }
+      .product-grid { grid-template-columns: 1fr; }
+      .product-card { min-height: 78px; }
+    }
+    @media (max-width: 680px) {
+      html { scroll-padding-top: 74px; }
+      .nav, .page { width: min(100% - 28px, 560px); }
+      .nav { min-height: 64px; }
+      .nav-order { padding: 10px 14px; font-size: 13px; }
+      .hero { grid-template-columns: 1fr; gap: 28px; padding: 38px 0 44px; }
+      .hero-copy { text-align: center; }
+      .hero-copy .eyebrow { justify-content: center; }
+      h1 { margin: 0 auto; font-size: clamp(39px, 11vw, 54px); letter-spacing: -2.6px; }
+      .hero-copy > p { margin: 15px auto 0; font-size: 15px; }
+      .hero-actions { justify-content: center; margin-top: 21px; }
+      .poster-frame { width: min(100%, 375px); justify-self: center; border-width: 6px; border-radius: 20px; }
+      .order-section { padding: 34px 0 36px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 10px; margin-bottom: 19px; }
+      .section-heading p { max-width: 420px; }
+      .order-layout { grid-template-columns: 1fr; gap: 14px; }
+      .catalog-panel { padding: 17px; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .product-card { min-height: 104px; align-items: flex-start; flex-wrap: wrap; gap: 8px; padding: 10px; }
+      .product-icon { width: 36px; height: 36px; flex-basis: 36px; font-size: 20px; }
+      .product-info { min-height: 36px; display: flex; flex-direction: column; justify-content: center; }
+      .product-name { font-size: 12px; }
+      .product-unit { margin-top: 2px; }
+      .stepper { width: 100%; justify-content: space-between; }
+      .stepper button { width: 30px; height: 28px; }
+      .quantity { flex: 1; font-size: 12px; }
+      .checkout-panel { position: static; padding: 18px; }
+      .checkout-submit { display: none; }
+      .mobile-order-bar {
+        position: fixed;
+        z-index: 6;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px max(14px, calc((100vw - 560px) / 2)) calc(11px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: rgb(255 255 255 / 96%);
+        box-shadow: 0 -8px 24px rgb(26 58 36 / 8%);
+        backdrop-filter: blur(12px);
+      }
+      .mobile-count { color: var(--green-950); font-size: 12px; font-weight: 760; }
+      .mobile-count small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 550; }
+      .mobile-order-bar .checkout-submit {
+        width: auto;
+        min-height: 43px;
+        display: inline-flex;
+        margin: 0;
+        padding: 10px 14px;
+        white-space: nowrap;
+      }
+      .site-footer { padding-bottom: 90px; }
+    }
+    @media (max-width: 360px) {
+      .nav, .page { width: calc(100% - 22px); }
+      .product-grid { grid-template-columns: 1fr; }
+      .product-card { min-height: 74px; align-items: center; flex-wrap: nowrap; }
+      .stepper { width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M19.5 4.5c-7.4.2-12.1 2.3-13.8 6.2-1.1 2.6.1 5.4 2.8 5.6 3.7.3 7.6-4.1 11-11.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M4.5 20c1.6-4.1 4.4-6.8 8.5-8.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>Sunday Fresh<small>Fresh every Sunday</small></span>
+      </a>
+      <a class="nav-order" href="#order">Build your basket</a>
+    </nav>
+  </header>
+
+  <main id="top" class="page">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Every Sunday · SJR Society</p>
+        <h1 id="hero-title">A fresher week starts here.</h1>
+        <p>Farm-fresh vegetables, sourced from local farmers and brought to your doorstep. Choose what you need and send your order on WhatsApp.</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#order">
+            Start your order
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <span class="delivery-note">Easy ordering · Doorstep delivery</span>
+        </div>
+      </div>
+      <div class="poster-frame">
+        <img src="sunday-fresh-poster.png" alt="Sunday Fresh: farm-fresh vegetables from local farmers, with doorstep delivery in SJR Society." width="768" height="1024">
+      </div>
+    </section>
+
+    <section id="order" class="order-section" aria-labelledby="order-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Simple, fresh, sorted</p>
+          <h2 id="order-title">Build your basket</h2>
+        </div>
+        <p>Tap + or − to choose how much you need. We’ll confirm availability and prices with you on WhatsApp.</p>
+      </div>
+
+      <form id="order-form">
+        <div class="order-layout">
+          <section class="catalog-panel" aria-labelledby="catalog-title">
+            <div class="catalog-top">
+              <h3 id="catalog-title">Choose vegetables</h3>
+              <span id="selection-count" class="selection-count" aria-live="polite">0 items selected</span>
+            </div>
+            <label class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input id="product-search" class="search-input" type="search" placeholder="Find a vegetable..." autocomplete="off" aria-label="Search vegetables">
+            </label>
+            <div id="product-grid" class="product-grid"></div>
+          </section>
+
+          <aside class="checkout-panel" aria-labelledby="checkout-title">
+            <div class="checkout-title">
+              <h3 id="checkout-title">Your basket</h3>
+              <span aria-hidden="true">🧺</span>
+            </div>
+            <div id="basket-list" class="basket-list" aria-live="polite">
+              <p class="basket-empty">Your basket is empty. Add a few fresh favourites to get started.</p>
+            </div>
+
+            <p class="details-heading">Delivery details</p>
+            <div class="field">
+              <label for="customer-name">Your name</label>
+              <input id="customer-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Ananya" required>
+            </div>
+            <div class="field">
+              <label for="flat-number">Block &amp; flat number</label>
+              <input id="flat-number" name="flat" type="text" autocomplete="street-address" maxlength="60" placeholder="e.g. C-101" required>
+            </div>
+            <div class="field">
+              <label for="order-notes">Anything else? <span>(optional)</span></label>
+              <textarea id="order-notes" name="notes" maxlength="500" placeholder="Add another vegetable or leave a note"></textarea>
+            </div>
+            <p class="price-note">No payment needed here. We’ll confirm your total and availability before delivery.</p>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+            <button class="checkout-submit" type="submit">
+              Send order on WhatsApp
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 11.6a8.1 8.1 0 0 1-11.9 7.1L4 20l1.3-3.9A8.1 8.1 0 1 1 20 11.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M8.5 8.2c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.4 2 1.8.2.1.4.1.6-.1l.6-.7c.2-.2.4-.3.6-.2l1.6.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1 .6-1.6.5-1-.1-2.2-.6-3.5-1.7-1.5-1.3-2.4-2.9-2.5-3.9-.1-.7.1-1.2.5-1.5Z" fill="currentColor"/>
+              </svg>
+            </button>
+          </aside>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div class="mobile-order-bar">
+    <div class="mobile-count"><span id="mobile-selection-count">0 items selected</span><small>Prices confirmed on WhatsApp</small></div>
+    <button class="checkout-submit" type="submit" form="order-form">Send order <span aria-hidden="true">→</span></button>
+  </div>
+
+  <footer class="site-footer">
+    <div class="page">Sunday Fresh · Fresh vegetables for the SJR Society community</div>
+  </footer>
+
+  <script>
+    const products = [
+      { id: 'tomato', name: 'Tomato', icon: '🍅' },
+      { id: 'green-chilli', name: 'Green chilli', icon: '🌶️' },
+      { id: 'brinjal', name: 'Brinjal', icon: '🍆' },
+      { id: 'okra', name: 'Ladies finger (Okra)', icon: '🥬' },
+      { id: 'green-beans', name: 'Fresh green beans', icon: '🫛' },
+      { id: 'carrot', name: 'Carrot', icon: '🥕' },
+      { id: 'cucumber', name: 'Cucumber', icon: '🥒' },
+      { id: 'methi', name: 'Methi (Fenugreek)', icon: '🌿' },
+      { id: 'leafy-vegetables', name: 'Leafy vegetables (assorted)', icon: '🥬' },
+      { id: 'drumstick', name: 'Drumstick (Moringa pods)', icon: '🌱' },
+      { id: 'potato', name: 'Potato', icon: '🥔' },
+      { id: 'mint', name: 'Mint (Pudina)', icon: '🌿' },
+      { id: 'sweet-corn', name: 'Sweet corn', icon: '🌽' },
+      { id: 'capsicum', name: 'Green capsicum', icon: '🫑' },
+      { id: 'cluster-beans', name: 'Cluster beans (Guar)', icon: '🌿' },
+      { id: 'bottle-gourd', name: 'Bottle gourd (Lauki)', icon: '🥒' }
+    ];
+
+    const quantities = Object.fromEntries(products.map(product => [product.id, 0]));
+    const productGrid = document.getElementById('product-grid');
+    const basketList = document.getElementById('basket-list');
+    const status = document.getElementById('form-status');
+
+    function formatQuantity(steps) {
+      const grams = steps * 250;
+      return grams < 1000 ? `${grams} g` : `${Number((grams / 1000).toFixed(2))} kg`;
+    }
+
+    function renderProducts() {
+      for (const product of products) {
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.dataset.product = product.id;
+
+        const icon = document.createElement('span');
+        icon.className = 'product-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = product.icon;
+
+        const info = document.createElement('span');
+        info.className = 'product-info';
+        const name = document.createElement('span');
+        name.className = 'product-name';
+        name.textContent = product.name;
+        const unit = document.createElement('span');
+        unit.className = 'product-unit';
+        unit.textContent = '250 g steps';
+        info.append(name, unit);
+
+        const stepper = document.createElement('span');
+        stepper.className = 'stepper';
+        const decrease = document.createElement('button');
+        decrease.type = 'button';
+        decrease.dataset.action = 'decrease';
+        decrease.dataset.product = product.id;
+        decrease.setAttribute('aria-label', `Remove 250 grams of ${product.name}`);
+        decrease.textContent = '−';
+        const output = document.createElement('output');
+        output.className = 'quantity';
+        output.dataset.quantity = product.id;
+        output.setAttribute('aria-label', `${product.name} quantity`);
+        output.textContent = 'Add';
+        const increase = document.createElement('button');
+        increase.type = 'button';
+        increase.dataset.action = 'increase';
+        increase.dataset.product = product.id;
+        increase.setAttribute('aria-label', `Add 250 grams of ${product.name}`);
+        increase.textContent = '+';
+        stepper.append(decrease, output, increase);
+        card.append(icon, info, stepper);
+        productGrid.append(card);
+      }
+    }
+
+    function selectedProducts() {
+      return products.filter(product => quantities[product.id] > 0);
+    }
+
+    function updateOrder() {
+      const selected = selectedProducts();
+      const countText = `${selected.length} item${selected.length === 1 ? '' : 's'} selected`;
+      document.getElementById('selection-count').textContent = countText;
+      document.getElementById('mobile-selection-count').textContent = countText;
+
+      basketList.replaceChildren();
+      if (selected.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'basket-empty';
+        empty.textContent = 'Your basket is empty. Add a few fresh favourites to get started.';
+        basketList.append(empty);
+      } else {
+        for (const product of selected) {
+          const row = document.createElement('div');
+          row.className = 'basket-row';
+          const name = document.createElement('span');
+          name.textContent = product.name;
+          const quantity = document.createElement('span');
+          quantity.textContent = formatQuantity(quantities[product.id]);
+          row.append(name, quantity);
+          basketList.append(row);
+        }
+      }
+
+      for (const product of products) {
+        const card = productGrid.querySelector(`[data-product="${product.id}"]`);
+        const steps = quantities[product.id];
+        card.classList.toggle('is-selected', steps > 0);
+        card.querySelector('[data-quantity]').textContent = steps > 0 ? formatQuantity(steps) : 'Add';
+        card.querySelector('[data-action="decrease"]').disabled = steps === 0;
+      }
+    }
+
+    productGrid.addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+
+      const current = quantities[button.dataset.product];
+      quantities[button.dataset.product] = button.dataset.action === 'increase'
+        ? current + 1
+        : Math.max(0, current - 1);
+      status.textContent = '';
+      updateOrder();
+    });
+
+    document.getElementById('product-search').addEventListener('input', event => {
+      const query = event.target.value.trim().toLocaleLowerCase();
+      let visibleProducts = 0;
+      for (const product of products) {
+        const card = productGrid.querySelector(`[data-product="${product.id}"]`);
+        card.hidden = !product.name.toLocaleLowerCase().includes(query);
+        if (!card.hidden) visibleProducts += 1;
+      }
+
+      let empty = productGrid.querySelector('.no-results');
+      if (visibleProducts === 0) {
+        if (!empty) {
+          empty = document.createElement('p');
+          empty.className = 'no-results';
+          empty.textContent = 'No vegetables found. Try another search.';
+          productGrid.append(empty);
+        }
+      } else {
+        empty?.remove();
+      }
+    });
+
+    document.getElementById('order-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const selected = selectedProducts();
+      if (selected.length === 0 && !document.getElementById('order-notes').value.trim()) {
+        status.textContent = 'Please add a vegetable or tell us what you need in the note.';
+        document.querySelector('[data-action="increase"]:not(:disabled)')?.focus();
+        return;
+      }
+
+      const name = document.getElementById('customer-name').value.trim();
+      const flat = document.getElementById('flat-number').value.trim();
+      const notes = document.getElementById('order-notes').value.trim();
+      const lines = [
+        'Hello Sunday Fresh! I would like to place an order:',
+        '',
+        `Name: ${name}`,
+        `Block / Flat: ${flat}`,
+        '',
+        'Vegetables:',
+        ...selected.map(product => `- ${product.name}: ${formatQuantity(quantities[product.id])}`),
+        ...(notes ? ['', `Other requirements: ${notes}`] : []),
+        '',
+        'Please confirm availability and total price. Thank you!'
+      ];
+      window.location.href = `https://wa.me/919108350290?text=${encodeURIComponent(lines.join('\n'))}`;
+    });
+
+    renderProducts();
+    updateOrder();
+  </script>
+</body>
+</html>
