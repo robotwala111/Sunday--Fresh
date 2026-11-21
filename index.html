@@ -553,7 +553,7 @@
           <p class="eyebrow">Simple, fresh, sorted</p>
           <h2 id="order-title">Build your basket</h2>
         </div>
-        <p>Tap a weight to add it, or choose Custom to enter grams. For eggs, enter the number you want. We’ll confirm availability and prices on WhatsApp.</p>
+        <p>Tap a weight to add it, or choose Custom to enter grams. Enter the number of eggs or corn pieces you want. We’ll confirm availability and prices on WhatsApp.</p>
       </div>
 
       <form id="order-form">
@@ -633,12 +633,12 @@
       { id: 'drumstick', name: 'Drumstick (Moringa pods)', icon: '🌱' },
       { id: 'potato', name: 'Potato', icon: '🥔' },
       { id: 'mint', name: 'Mint (Pudina)', icon: '🌿' },
-      { id: 'sweet-corn', name: 'Sweet corn', icon: '🌽' },
+      { id: 'sweet-corn', name: 'Sweet corn', icon: '🌽', unit: 'piece' },
       { id: 'capsicum', name: 'Green capsicum', icon: '🫑' },
       { id: 'cluster-beans', name: 'Cluster beans (Guar)', icon: '🌿' },
       { id: 'bottle-gourd', name: 'Bottle gourd (Lauki)', icon: '🥒' },
       { id: 'coriander', name: 'Coriander (Dhania)', icon: '🌿' },
-      { id: 'country-eggs', name: 'Free-range country eggs', icon: '🥚', unit: 'eggs' }
+      { id: 'country-eggs', name: 'Free-range country eggs', icon: '🥚', unit: 'egg' }
     ];
 
     const quantities = Object.fromEntries(products.map(product => [product.id, 0]));
@@ -655,7 +655,7 @@
     ];
 
     function formatQuantity(product, grams) {
-      if (product.unit === 'eggs') return `${grams} egg${grams === 1 ? '' : 's'}`;
+      if (product.unit) return `${grams} ${product.unit}${grams === 1 ? '' : 's'}`;
       return grams < 1000 ? `${grams} g` : `${Number((grams / 1000).toFixed(3))} kg`;
     }
 
@@ -677,29 +677,31 @@
         name.textContent = product.name;
         const unit = document.createElement('span');
         unit.className = 'product-unit';
-        unit.textContent = product.unit === 'eggs' ? 'Number of eggs' : 'Weight';
+        unit.textContent = product.unit ? `Number of ${product.unit}s` : 'Weight';
         info.append(name, unit);
 
         const quantityControl = document.createElement('div');
         quantityControl.className = 'quantity-control';
         const customQuantity = document.createElement('label');
         customQuantity.className = 'custom-quantity';
-        customQuantity.hidden = product.unit !== 'eggs';
+        customQuantity.hidden = !product.unit;
         const customInput = document.createElement('input');
         customInput.type = 'number';
         customInput.min = '1';
         customInput.step = '1';
         customInput.inputMode = 'numeric';
-        customInput.placeholder = product.unit === 'eggs' ? 'Enter number of eggs' : 'Enter custom grams';
-        customInput.setAttribute('aria-label', product.unit === 'eggs'
+        customInput.placeholder = product.unit ? `Enter number of ${product.unit}s` : 'Enter custom grams';
+        customInput.setAttribute('aria-label', product.unit === 'egg'
           ? 'Number of free-range country eggs'
-          : `Custom quantity in grams for ${product.name}`);
+          : product.unit === 'piece'
+            ? 'Number of sweet corn pieces'
+            : `Custom quantity in grams for ${product.name}`);
         const unitLabel = document.createElement('span');
         unitLabel.setAttribute('aria-hidden', 'true');
-        unitLabel.textContent = product.unit === 'eggs' ? 'eggs' : 'g';
+        unitLabel.textContent = product.unit ? `${product.unit}s` : 'g';
         customQuantity.append(customInput, unitLabel);
 
-        if (product.unit === 'eggs') {
+        if (product.unit) {
           quantityControl.append(customQuantity);
         } else {
           const options = document.createElement('div');
