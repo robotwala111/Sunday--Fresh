@@ -46,14 +46,14 @@ test('automatic checkout, owner-only totals, and failed-save retry', async () =>
     assert.match(doc.getElementById('manager-list').textContent,/Ordered: 3 kg/);
     assert.match(doc.getElementById('manager-list').textContent,/Buy more: 1 kg/);
     assert.match(doc.getElementById('recorded-orders').textContent,/Ananya/);
-    assert.doesNotMatch(doc.getElementById('weekly-message').value,/Ananya|Buy more|Ordered:/);
+    assert.equal(doc.getElementById('weekly-message'),null);
     doc.getElementById('close-manager').click();
     assert.equal(doc.getElementById('manage').hidden,true);
     assert.doesNotMatch(doc.getElementById('recorded-orders').textContent,/Ananya/);
   } finally { w.close(); }
 });
 
-test('WhatsApp-only release works without a database and shares the weekly snapshot', async () => {
+test('WhatsApp-only release works without a database and saves weekly edits locally', async () => {
   const dom = new JSDOM(html, { url:'https://fresh.example/', runScripts:'outside-only', virtualConsole:new VirtualConsole() });
   const w=dom.window;
   let requests=0;
@@ -70,17 +70,17 @@ test('WhatsApp-only release works without a database and shares the weekly snaps
     doc.getElementById('vegetable-name').value='Spinach';
     doc.getElementById('vegetable-stock').value='10';
     doc.getElementById('vegetable-form').dispatchEvent(new w.Event('submit',{cancelable:true}));
-    assert.match(doc.getElementById('weekly-message').value,/Spinach/);
-    assert.match(doc.getElementById('weekly-message').value,/#week=/);
+    assert.equal(doc.getElementById('share-week'),null);
+    assert.equal(doc.getElementById('copy-week'),null);
+    assert.match(w.localStorage.getItem('sunday-fresh-weekly-v1'),/Spinach/);
     assert.doesNotMatch(doc.getElementById('manager-list').textContent,/Ordered:|Buy more:/);
     doc.querySelector('[data-quantity-option="500"]').click();
     doc.getElementById('customer-name').value='Customer'; doc.getElementById('flat-number').value='A-101';
     doc.getElementById('order-form').dispatchEvent(new w.Event('submit',{cancelable:true})); await settle();
     assert.match(doc.getElementById('form-status').textContent,/Continue in WhatsApp/);
     assert.equal(requests,0);
-    const message=doc.getElementById('weekly-message').value;
-    const url=message.match(/Build your basket: (.+)/)[1];
-    const visitor=new JSDOM(html,{url,runScripts:'outside-only',virtualConsole:new VirtualConsole()});
+    const visitor=new JSDOM(html,{url:'https://fresh.example/',runScripts:'outside-only',virtualConsole:new VirtualConsole()});
+    visitor.window.localStorage.setItem('sunday-fresh-weekly-v1',w.localStorage.getItem('sunday-fresh-weekly-v1'));
     visitor.window.eval(script);
     assert.match(visitor.window.document.getElementById('product-grid').textContent,/Spinach/);
     assert.equal(visitor.window.document.getElementById('manage').hidden,true);

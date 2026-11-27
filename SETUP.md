@@ -4,7 +4,7 @@ Database integration is on hold. Keep both values in `config.js` empty for the c
 
 - Customers build a basket and send it through WhatsApp without a database.
 - Tap the Sunday Fresh logo five times quickly to manage the weekly list. No owner code is required in this mode.
-- Changes save in this browser. Share the updated message/link each week; the link contains a snapshot of that list. Other visitors to the bare website still see the default catalog.
+- Changes save in this browser. The manager has no group sharing panel. Other visitors to the website still see the deployed default catalog until a shared database is connected or the default list is updated in the source and redeployed.
 - Stock and order tracking are not automatic in this mode. Receive and manage orders in WhatsApp.
 
 The database setup below is future work and is not required for this week's release.
