@@ -2,7 +2,7 @@
 
 ## Customer storefront
 
-Customers use https://sunday-fresh.vercel.app to choose vegetables, enter quantities and submit their requirements. Name, flat number and mobile number are required. Details can be remembered on the customer's device with their consent.
+Customers use https://sunday-fresh.vercel.app to choose vegetables, enter quantities and submit their requirements. Name and flat number are required; mobile number is optional. No automatic SMS or mobile notifications are sent. Customer communication happens through WhatsApp. Details can be remembered on the customer's device with their consent.
 
 Submitting saves the order automatically before showing a confirmation and reference number. WhatsApp is an optional follow-up, not the order-recording mechanism. Connection-error retries reuse the same reference to prevent duplicate orders. Refreshing the tab preserves its latest receipt; choose Place another request for a new order.
 

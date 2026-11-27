@@ -256,8 +256,8 @@ $('order-form').onsubmit = async event => {
   const selected = selectedProducts();
   const customer = $('customer-name').value.trim(), flat = $('flat-number').value.trim(), phone = $('customer-phone').value.trim(), notes = $('order-notes').value.trim();
   if (!selected.length && !notes) { status.textContent = 'Choose a vegetable or tell us your requirements in the note.'; return; }
-  if (!customer || !flat || !phone) { status.textContent = 'Please enter your name, flat number and mobile number.'; return; }
-  if (!/^\+?\d{10,15}$/.test(phone.replace(/[\s()-]/g,''))) { status.textContent = 'Enter a valid mobile number for delivery updates.'; $('customer-phone').focus(); return; }
+  if (!customer || !flat) { status.textContent = 'Please enter your name and flat number.'; return; }
+  if (phone && !/^\+?\d{10,15}$/.test(phone.replace(/[\s()-]/g,''))) { status.textContent = 'Enter a valid mobile number, or leave it blank.'; $('customer-phone').focus(); return; }
   const request = {weekId,customer,flat,phone,notes,items:selected.map(p => ({ id:p.id, amount:quantities[p.id] / (p.unit ? 1 : 1000) }))};
   const fingerprint = JSON.stringify(request);
   if (!pending || pending.fingerprint !== fingerprint) pending = { id:crypto.randomUUID(),fingerprint };
@@ -282,7 +282,7 @@ function showReceipt() {
   for (const item of receipt.items) { const row = document.createElement('div'); row.className = 'basket-row'; const name = document.createElement('span'), amount = document.createElement('span'); name.textContent = item.name; amount.textContent = formatQuantity(item,item.amount * (item.unit ? 1 : 1000)); row.append(name,amount); list.append(row); }
   if (request.notes) { const note = document.createElement('p'); note.className = 'basket-empty'; note.textContent = 'Other requirements: ' + request.notes; list.append(note); }
   $('receipt-total').textContent = receipt.fullyPriced ? 'Estimated total: ' + money(receipt.total) : receipt.total > 0 ? 'Priced items: ' + money(receipt.total) + '. We’ll confirm the rest.' : 'We’ll confirm pricing and availability before delivery.';
-  const lines = ['Sunday Fresh · ' + receipt.reference,`Name: ${request.customer}`,`Flat: ${request.flat}`,`Mobile: ${request.phone}`,'',...receipt.items.map(i => `${i.name}: ${formatQuantity(i,i.amount * (i.unit ? 1 : 1000))}`),...(request.notes?['',request.notes]:[])];
+  const lines = ['Sunday Fresh · ' + receipt.reference,`Name: ${request.customer}`,`Flat: ${request.flat}`,...(request.phone?[`Mobile: ${request.phone}`]:[]),'',...receipt.items.map(i => `${i.name}: ${formatQuantity(i,i.amount * (i.unit ? 1 : 1000))}`),...(request.notes?['',request.notes]:[])];
   $('receipt-whatsapp').href = 'https://wa.me/919108350290?text=' + encodeURIComponent(lines.join('\n'));
   $('order-confirmation').scrollIntoView({behavior:'smooth'}); $('order-confirmation').focus({preventScroll:true});
 }

@@ -46,7 +46,7 @@ test('lost response after saving retries the same reference and records only one
  const shared=server(),customer=app(shared);
  try{
   const w=customer.window,d=w.document;await wait(()=>d.querySelector('[data-quantity-option="500"]'));
-  fillCustomer(customer);shared.failAfterSave=true;
+  fillCustomer(customer);d.getElementById('customer-phone').value='';assert.equal(d.getElementById('customer-phone').required,false);shared.failAfterSave=true;
   d.getElementById('order-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await wait(()=>d.getElementById('form-status').textContent.includes('Not confirmed'));
   assert.equal(d.getElementById('order-confirmation').hidden,true);
   assert.equal((await shared.store.read()).state.orders.length,1,'the first request was saved before its response failed');

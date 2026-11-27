@@ -133,7 +133,7 @@ function renderOrders() {
   if (!orders.length) { list.append(element('p', 'empty', filter === 'active' ? 'No pending orders. New customer orders appear here automatically.' : 'No orders match this view.')); return; }
   for (const order of orders) {
     const card = element('article', 'order-card'); const header = element('div', 'order-card-header'); const info = element('div');
-    info.append(element('span', 'order-reference', order.reference), element('h3', '', `${order.customer} · ${order.flat}`), element('div', 'order-meta', `${order.phone} · ${new Date(order.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`));
+    info.append(element('span', 'order-reference', order.reference), element('h3', '', `${order.customer} · ${order.flat}`), element('div', 'order-meta', [order.phone,new Date(order.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ')));
     header.append(info, element('span', 'status-badge ' + order.status, names[order.status])); card.append(header);
     const items = element('div', 'order-items');
     for (const item of order.items) { const line = element('div', 'order-item'); line.append(element('span', '', item.name), element('strong', '', quantity(item.amount, item))); items.append(line); }
@@ -152,8 +152,10 @@ function renderOrders() {
       finally { select.disabled = false; }
     };
     const contact = element('a', '', 'Contact on WhatsApp ↗');
-    const phone = order.phone.replace(/\D/g, ''); contact.href = `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(`Hello ${order.customer}, regarding your Sunday Fresh order ${order.reference}…`)}`; contact.target = '_blank'; contact.rel = 'noopener noreferrer';
-    footer.append(select, contact); card.append(footer); list.append(card);
+    const phone = (order.phone || '').replace(/\D/g, '');
+    footer.append(select);
+    if (phone) { contact.href = `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(`Hello ${order.customer}, regarding your Sunday Fresh order ${order.reference}…`)}`; contact.target = '_blank'; contact.rel = 'noopener noreferrer'; footer.append(contact); }
+    card.append(footer); list.append(card);
   }
 }
 $('settings-form').oninput = () => { settingsDirty = true; };
