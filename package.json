@@ -1,0 +1,27 @@
+{
+  "name": "sunday-fresh",
+  "version": "1.0.0",
+  "description": "Sunday Fresh shared vegetable catalog and WhatsApp ordering",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robotwala111/sunday-fresh.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "jsdom": "^29.1.1"
+  },
+  "private": true
+}

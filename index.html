@@ -564,7 +564,7 @@
 
     <section id="manage" class="order-section" aria-labelledby="manage-title" hidden>
       <button class="manager-button secondary" id="close-manager" type="button" style="float:right;margin-bottom:16px">Close manager</button>
-      <div class="section-heading"><div><p class="eyebrow">Ready for this week</p><h2 id="manage-title">Manage weekly list</h2></div><p>Add and update this week’s vegetables and available quantities. Changes save on this browser.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">Ready for this week</p><h2 id="manage-title">Manage weekly list</h2></div><p>Add and update this week’s vegetables and available quantities. Changes save for every customer.</p></div>
       <div>
         <div class="catalog-panel">
           <form id="vegetable-form">
@@ -576,10 +576,7 @@
             <div class="manager-actions"><button class="manager-button" id="save-vegetable" type="submit">Add vegetable</button><button class="manager-button secondary" id="cancel-edit" type="button" hidden>Cancel edit</button></div>
           </form>
           <div id="manager-list" class="manager-list"></div>
-          <div id="cloud-manager-controls" hidden><h3>Orders &amp; stock</h3>
-          <p class="delivery-note">Orders appear automatically after customers place them on this website. WhatsApp delivery is not required to record an order.</p>
-          <div class="manager-actions"><button class="manager-button secondary" id="refresh-orders" type="button">Refresh orders</button><button class="manager-button secondary" id="publish-week" type="button">Publish weekly list</button><button class="manager-button secondary" id="clear-recorded-orders" type="button">Start a new week</button></div>
-          <div id="recorded-orders" class="manager-list"></div></div>
+          <div class="manager-actions"><button class="manager-button secondary" id="retry-save" type="button" hidden>Retry saving</button></div>
           <div class="field"><label for="delivery-date">Delivery date</label><input id="delivery-date" type="date"></div>
           <div class="field"><label for="weekly-notes">Weekly announcement (optional)</label><textarea id="weekly-notes" maxlength="500" placeholder="Order by Saturday evening. Delivery on Sunday."></textarea></div>
           <p id="manager-status" class="form-status" role="status"></p>
@@ -660,7 +657,6 @@
     <div class="page">Sunday Fresh · Fresh vegetables for the SJR Society community</div>
   </footer>
 
-  <script src="config.js"></script>
   <script>
     let products = [
       { id: 'tomato', name: 'Tomato', icon: '🍅' },
@@ -684,26 +680,23 @@
     ];
 
     const storageKey = 'sunday-fresh-weekly-v1';
-    const cloudConfig = window.SUNDAY_FRESH_CONFIG || {};
-    const cloudEnabled = Boolean(cloudConfig.url && cloudConfig.publishableKey);
-    let cloudReady = false;
-    let cloudWeek = null;
     let ownerCode = '';
-    let confirmedOrders = [];
-    let cloudOrders = [];
-    let placingOrder = false;
-    let pendingSubmission = null;
+    let catalogRevision = null;
     let catalogDirty = false;
-    let ownerPolling = null;
-    async function rpc(name, data = {}) {
-      if (!cloudEnabled) throw new Error('Automatic orders are not connected yet. Please contact Sunday Fresh.');
-      const response = await fetch(cloudConfig.url.replace(/\/$/, '') + '/rest/v1/rpc/' + name, {
-        method: 'POST', headers: { apikey: cloudConfig.publishableKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify(data), signal: AbortSignal.timeout(20000)
+    let managerUnlocked = false;
+    let saveQueue = Promise.resolve();
+    let catalogLoaded = false;
+    const managerForm = document.getElementById('vegetable-form');
+    async function catalogRequest(method = 'GET', body, authenticated = false) {
+      const response = await fetch('/api/catalog', {
+        method, cache: 'no-store', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}),
+          ...(authenticated ? { Authorization: 'Bearer ' + ownerCode } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000)
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Could not connect. Please try again.');
-      return result;
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not load the shared vegetable list.');
+      if (!validList(data.catalog)) throw new Error('The shared vegetable list is invalid.');
+      return data;
     }
     let weekly = { date: '', notes: '' };
     function validList(data) {
@@ -714,14 +707,6 @@
           (p.stock == null || (Number.isFinite(p.stock) && p.stock >= 0))) &&
         new Set(data.products.map(p => p.id)).size === data.products.length;
     }
-    try {
-      const encoded = new URLSearchParams(location.hash.slice(1)).get('week');
-      const data = encoded ? JSON.parse(decodeURIComponent(escape(atob(encoded)))) : JSON.parse(localStorage.getItem(storageKey));
-      if (validList(data)) {
-        products = data.products;
-        weekly = { date: typeof data.date === 'string' ? data.date : '', notes: typeof data.notes === 'string' ? data.notes.slice(0, 500) : '' };
-      }
-    } catch { /* Keep the default catalog if saved data or a shared link is invalid. */ }
     const managerPanel = document.getElementById('manage');
     const managerLink = document.querySelector('a[href="#manage"]');
     let logoTaps = 0;
@@ -742,11 +727,12 @@
         document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
       }
     });
-    document.getElementById('close-manager').addEventListener('click', () => {
+    document.getElementById('close-manager').addEventListener('click', async () => {
+      await saveQueue;
       managerPanel.hidden = true;
       managerLink.hidden = true;
-      ownerCode = ''; clearInterval(ownerPolling); ownerPolling = null;
-      cloudOrders = []; confirmedOrders = []; refreshWeekly(false);
+      ownerCode = ''; managerUnlocked = false;
+      loadPublicCatalog();
       document.querySelector('.brand').focus({ preventScroll: true });
       document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
     });
@@ -794,12 +780,14 @@
         quantityControl.className = 'quantity-control';
         const customQuantity = document.createElement('label');
         customQuantity.className = 'custom-quantity';
-        customQuantity.hidden = !product.unit;
+        customQuantity.hidden = !product.unit && quantityModes[product.id] !== 'custom';
         const customInput = document.createElement('input');
         customInput.type = 'number';
         customInput.min = '1';
         customInput.step = '1';
         customInput.inputMode = 'numeric';
+        if (quantities[product.id] > 0 && (product.unit || quantityModes[product.id] === 'custom')) customInput.value = quantities[product.id];
+        customInput.required = quantityModes[product.id] === 'custom';
         customInput.placeholder = product.unit ? `Enter number of ${product.unit}s` : 'Enter custom grams';
         customInput.setAttribute('aria-label', product.unit === 'egg'
           ? 'Number of free-range country eggs'
@@ -941,9 +929,8 @@
       }
     });
 
-    document.getElementById('order-form').addEventListener('submit', async event => {
+    document.getElementById('order-form').addEventListener('submit', event => {
       event.preventDefault();
-      if (placingOrder) return;
       const selected = selectedProducts();
       if (selected.length === 0 && !document.getElementById('order-notes').value.trim()) {
         status.textContent = 'Please add a vegetable or tell us what you need in the note.';
@@ -955,30 +942,10 @@
       const flat = document.getElementById('flat-number').value.trim();
       const notes = document.getElementById('order-notes').value.trim();
       if (!name || !flat) { status.textContent = 'Please enter your name and flat number.'; return; }
-      if (cloudEnabled && !cloudReady) { status.textContent = 'Online ordering is not connected or the catalog could not load. Please try again later.'; return; }
-      const payload = { p_week: cloudWeek, p_customer: name, p_flat: flat, p_notes: notes,
-        p_items: selected.map(p => ({ id: p.id, amount: quantities[p.id] / (p.unit ? 1 : 1000) })) };
+      if (!catalogLoaded) { status.textContent = 'Please wait for the vegetable list to load, then try again.'; return; }
       const orderLines = selected.map(product => `- ${product.name}: ${formatQuantity(product, quantities[product.id])}`);
-      let orderId;
-      if (cloudEnabled) {
-      const fingerprint = JSON.stringify(payload);
-      if (!pendingSubmission || pendingSubmission.fingerprint !== fingerprint) pendingSubmission = { fingerprint, id: crypto.randomUUID() };
-      placingOrder = true;
-      document.querySelectorAll('[type="submit"][form="order-form"], #order-form [type="submit"]').forEach(b => b.disabled = true);
-      status.textContent = 'Saving your order…';
-      try {
-        orderId = await rpc('sf_place_order', { ...payload, p_id: pendingSubmission.id });
-      } catch (error) {
-        status.textContent = 'Order not confirmed: ' + error.message + ' Retry with the same basket to avoid duplicates.';
-        return;
-      } finally {
-        placingOrder = false;
-        document.querySelectorAll('[type="submit"][form="order-form"], #order-form [type="submit"]').forEach(b => b.disabled = false);
-      }
-      status.textContent = 'Order saved. Continue on WhatsApp to discuss delivery.';
-      } else { status.textContent = 'Continue in WhatsApp to send your order.'; }
+      status.textContent = 'Continue in WhatsApp to send your order.';
       const lines = [
-        ...(orderId ? [`Order reference: ${orderId}`] : []),
         'Hello Sunday Fresh! I would like to place an order:',
         '',
         `Name: ${name}`,
@@ -1009,8 +976,8 @@
       summary.hidden = !summary.textContent;
       if (save) {
         catalogDirty = true;
-        try { localStorage.setItem(storageKey, JSON.stringify(data)); managerStatus.textContent = 'Weekly list saved on this browser.'; }
-        catch { managerStatus.textContent = 'Browser storage is unavailable. Copy your message before leaving this page.'; }
+        try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { /* Shared saves do not depend on browser storage. */ }
+        queueCatalogSave(data);
       }
       const list = document.getElementById('manager-list');
       list.replaceChildren();
@@ -1019,15 +986,6 @@
         const row = document.createElement('div'); row.className = 'manager-row';
         const info = document.createElement('div'); info.textContent = product.name;
         const stock = document.createElement('small'); stock.textContent = stockText(product); info.append(stock);
-        if (cloudEnabled && ownerCode) {
-        const ordered = confirmedOrders.filter(o => o.productId === product.id && o.unit === (product.unit || '')).reduce((sum, o) => sum + o.amount, 0);
-        const totals = document.createElement('small');
-        const unit = product.unit === 'bunch' ? 'bunches' : product.unit ? product.unit + 's' : 'kg';
-        const amount = n => `${Number(n.toFixed(3))} ${unit}`;
-        totals.textContent = `Ordered: ${amount(ordered)} · ` + (product.stock == null ? 'Set available stock to calculate remaining stock and how much to buy.' : `Remaining: ${amount(Math.max(0, product.stock - ordered))} · Buy more: ${amount(Math.max(0, ordered - product.stock))}`);
-        if (product.stock != null && ordered > product.stock) { totals.style.color = '#a34230'; totals.style.fontWeight = '700'; }
-        info.append(totals);
-        }
         const actions = document.createElement('div'); actions.className = 'manager-actions';
         for (const label of ['Edit', 'Remove']) {
           const button = document.createElement('button'); button.type = 'button'; button.className = 'manager-button secondary'; button.textContent = label;
@@ -1043,7 +1001,6 @@
               document.getElementById('cancel-edit').hidden = false;
               document.getElementById('vegetable-name').focus();
             } else {
-              if (confirmedOrders.some(o => o.productId === product.id)) { managerStatus.textContent = 'This vegetable has orders. Keep it in the list, or cancel those orders first.'; return; }
               products = products.filter(p => p.id !== product.id);
               delete quantities[product.id]; delete quantityModes[product.id];
               if (editingId === product.id) resetEditor();
@@ -1054,7 +1011,6 @@
         }
         row.append(info, actions); list.append(row);
       }
-      renderRecordedOrders();
     }
     function resetEditor() {
       editingId = null; document.getElementById('vegetable-form').reset();
@@ -1081,97 +1037,80 @@
       if (!editingId && products.length >= 100) { managerStatus.textContent = 'Please keep the weekly list to 100 items or fewer.'; return; }
       const stockValue = document.getElementById('vegetable-stock').value;
       const product = { id: editingId || 'veg-' + crypto.randomUUID(), name, icon: '🥬', unit: document.getElementById('vegetable-unit').value, stock: stockValue === '' ? null : Number(stockValue) };
-      if (confirmedOrders.some(o => o.productId === editingId && o.unit !== product.unit)) { managerStatus.textContent = 'Remove recorded orders for this vegetable before changing its unit.'; return; }
       const index = products.findIndex(p => p.id === editingId);
       if (index < 0) products.push(product); else products[index] = { ...products[index], ...product };
       resetEditor(); catalogChanged();
     };
-    dateInput.onchange = () => refreshWeekly(); notesInput.oninput = () => refreshWeekly();
-    function renderRecordedOrders() {
-      const list = document.getElementById('recorded-orders'); list.replaceChildren();
-      if (!ownerCode) { list.textContent = cloudEnabled ? 'Unlock the manager to view private orders.' : 'Automatic orders need a database connection. See SETUP.md.'; return; }
-      if (!cloudOrders.length) list.textContent = 'No orders placed this week yet.';
-      for (const order of cloudOrders) {
-        const row = document.createElement('div'); row.className = 'manager-row';
-        const info = document.createElement('div');
-        info.textContent = `${order.customer} · ${order.flat} · ${new Date(order.created_at).toLocaleString()} · ${order.id.slice(0, 8)}`;
-        for (const item of order.items) {
-          const line = document.createElement('small'); line.textContent = `${item.name}: ${item.amount} ${item.unit || 'kg'}`; info.append(line);
-        }
-        if (order.notes) { const note = document.createElement('small'); note.textContent = order.notes; info.append(note); }
-        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'manager-button secondary'; cancel.textContent = 'Cancel order';
-        cancel.onclick = async () => {
-          if (!confirm('Cancel this order and remove its quantities from stock totals?')) return;
-          try { applyAdmin(await admin('cancel', { id: order.id })); managerStatus.textContent = 'Order cancelled. Stock totals updated.'; }
-          catch (e) { managerStatus.textContent = e.message; }
-        };
-        row.append(info, cancel); list.append(row);
-      }
+    dateInput.onchange = () => refreshWeekly(); notesInput.onchange = () => refreshWeekly();
+    function setManagerEditable(editable) {
+      managerForm.querySelectorAll('input, select, button').forEach(control => control.disabled = !editable);
+      dateInput.disabled = !editable; notesInput.disabled = !editable;
     }
-    async function admin(action = 'load', data = {}) {
-      if (!ownerCode) throw new Error('Open the manager again and enter your private owner code.');
-      return rpc('sf_admin', { p_code: ownerCode, p_action: action, p_data: data });
-    }
-    function applyAdmin(data, replaceCatalog = false) {
-      cloudWeek = data.week;
-      cloudReady = true;
-      cloudOrders = data.orders;
-      confirmedOrders = cloudOrders.flatMap(o => o.items);
-      if (replaceCatalog) {
-        products = data.catalog.products;
-        dateInput.value = data.catalog.date || ''; notesInput.value = data.catalog.notes || '';
-        catalogDirty = false;
-        for (const p of products) { quantities[p.id] = 0; quantityModes[p.id] = ''; }
-        renderProducts(); updateOrder();
+    function applyCatalog(data) {
+      const previous = new Map(products.map(p => [p.id, p]));
+      products = data.catalog.products;
+      for (const p of products) {
+        if (!previous.has(p.id) || (previous.get(p.id).unit || '') !== (p.unit || '') || p.stock === 0) { quantities[p.id] = 0; quantityModes[p.id] = ''; }
+        quantities[p.id] ??= 0; quantityModes[p.id] ??= '';
       }
-      refreshWeekly(false);
+      dateInput.value = data.catalog.date || ''; notesInput.value = data.catalog.notes || '';
+      catalogRevision = data.revision; catalogLoaded = true;
+      renderProducts(); updateOrder(); refreshWeekly(false);
+      document.getElementById('product-search').dispatchEvent(new Event('input'));
+    }
+    async function loadPublicCatalog() {
+      try {
+        const data = await catalogRequest();
+        if (!managerPanel.hidden) return;
+        if (!catalogLoaded || data.revision !== catalogRevision || catalogDirty) applyCatalog(data);
+        catalogDirty = false; status.textContent = '';
+      } catch (error) { status.textContent = 'Could not refresh vegetables: ' + error.message; }
     }
     async function unlockManager() {
-      if (!cloudEnabled) { managerStatus.textContent = 'Update your weekly list here. Changes save on this browser. Orders arrive on WhatsApp.'; return; }
-      const code = prompt('Enter your private owner code to view orders and publish changes.');
-      if (!code) return;
-      ownerCode = code;
+      setManagerEditable(false);
+      managerStatus.textContent = 'Enter your private edit code to update the list for everyone.';
+      try { ownerCode = sessionStorage.getItem('sunday-fresh-owner-code') || ''; } catch {}
+      if (!ownerCode) ownerCode = prompt('Private edit code (only you need this; customers can order without it):') || '';
+      if (!ownerCode) return;
       try {
-        applyAdmin(await admin(), !catalogDirty);
-        managerStatus.textContent = 'Connected. Orders refresh automatically every 15 seconds while the manager is open.';
-        clearInterval(ownerPolling);
-        ownerPolling = setInterval(() => { if (!document.hidden && !managerPanel.hidden) refreshCloudOrders(); }, 15000);
-      } catch (e) { ownerCode = ''; managerStatus.textContent = e.message; }
+        await saveQueue;
+        const data = await catalogRequest('GET', undefined, true);
+        if (managerPanel.hidden) return;
+        applyCatalog(data); catalogDirty = false; managerUnlocked = true;
+        try { sessionStorage.setItem('sunday-fresh-owner-code', ownerCode); } catch {}
+        setManagerEditable(true);
+        managerStatus.textContent = 'Connected. Changes save automatically for everyone.';
+      } catch (error) {
+        ownerCode = ''; managerUnlocked = false;
+        try { sessionStorage.removeItem('sunday-fresh-owner-code'); } catch {}
+        managerStatus.textContent = error.message + ' Close and reopen the manager to retry.';
+      }
     }
-    async function refreshCloudOrders() {
-      try { applyAdmin(await admin()); managerStatus.textContent = 'Orders updated at ' + new Date().toLocaleTimeString(); }
-      catch (e) { managerStatus.textContent = 'Could not refresh orders: ' + e.message; }
+    function queueCatalogSave(data) {
+      if (!managerUnlocked) { managerStatus.textContent = 'Unlock the manager before saving changes.'; return; }
+      const snapshot = JSON.parse(JSON.stringify(data));
+      saveQueue = saveQueue.then(async () => {
+        managerStatus.textContent = 'Saving for everyone…';
+        try {
+          const saved = await catalogRequest('POST', { catalog: snapshot, revision: catalogRevision }, true);
+          catalogRevision = saved.revision; catalogDirty = false;
+          managerStatus.textContent = 'Saved. Every customer will see the updated list.';
+          document.getElementById('retry-save').hidden = true;
+        } catch (error) {
+          catalogDirty = true;
+          managerStatus.textContent = 'Not saved for customers: ' + error.message;
+          document.getElementById('retry-save').hidden = false;
+        }
+      });
     }
-    document.getElementById('refresh-orders').onclick = refreshCloudOrders;
-    document.getElementById('publish-week').onclick = async () => {
-      try {
-        const data = await admin('save', { products, date: dateInput.value, notes: notesInput.value.trim() });
-        applyAdmin(data); catalogDirty = false; managerStatus.textContent = 'Weekly list published. Customers can now order from it.';
-      } catch (e) { managerStatus.textContent = 'Not published: ' + e.message; }
-    };
-    document.getElementById('clear-recorded-orders').onclick = async () => {
-      if (!confirm('Start a new week? Current orders will be archived. Your list and stock stay; edit and publish new stock quantities.')) return;
-      try { applyAdmin(await admin('new_week')); managerStatus.textContent = 'New week started. Update and publish this week’s stock.'; }
-      catch (e) { managerStatus.textContent = e.message; }
-    };
-    async function loadCloudCatalog() {
-      if (!cloudEnabled) return;
-      try {
-        const data = await rpc('sf_catalog');
-        if (!validList(data)) throw new Error('The live catalog is invalid.');
-        if (!managerPanel.hidden || catalogDirty) return;
-        products = data.products; cloudWeek = data.week; cloudReady = true;
-        dateInput.value = data.date || ''; notesInput.value = data.notes || '';
-        for (const p of products) { quantities[p.id] = 0; quantityModes[p.id] = ''; }
-        renderProducts(); updateOrder(); refreshWeekly(false);
-        status.textContent = products.length ? '' : 'This week’s vegetables will be published soon.';
-      } catch (e) { status.textContent = 'Could not load online ordering: ' + e.message; }
-    }
-    document.getElementById('cloud-manager-controls').hidden = !cloudEnabled;
+    document.getElementById('retry-save').onclick = () => refreshWeekly();
     refreshWeekly(false);
     renderProducts();
     updateOrder();
-    loadCloudCatalog();
+    setManagerEditable(false);
+    loadPublicCatalog();
+    setInterval(() => { if (!document.hidden && managerPanel.hidden) loadPublicCatalog(); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && managerPanel.hidden) loadPublicCatalog(); });
   </script>
 </body>
 </html>

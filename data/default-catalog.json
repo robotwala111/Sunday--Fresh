@@ -1,0 +1,99 @@
+{
+  "products": [
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "icon": "🍅"
+    },
+    {
+      "id": "green-chilli",
+      "name": "Green chilli",
+      "icon": "🌶️"
+    },
+    {
+      "id": "brinjal",
+      "name": "Brinjal",
+      "icon": "🍆"
+    },
+    {
+      "id": "okra",
+      "name": "Ladies finger (Okra)",
+      "icon": "🥬"
+    },
+    {
+      "id": "green-beans",
+      "name": "Fresh green beans",
+      "icon": "🫛"
+    },
+    {
+      "id": "carrot",
+      "name": "Carrot",
+      "icon": "🥕"
+    },
+    {
+      "id": "cucumber",
+      "name": "Cucumber",
+      "icon": "🥒"
+    },
+    {
+      "id": "methi",
+      "name": "Methi (Fenugreek)",
+      "icon": "🌿"
+    },
+    {
+      "id": "leafy-vegetables",
+      "name": "Leafy vegetables (assorted)",
+      "icon": "🥬"
+    },
+    {
+      "id": "drumstick",
+      "name": "Drumstick (Moringa pods)",
+      "icon": "🌱"
+    },
+    {
+      "id": "potato",
+      "name": "Potato",
+      "icon": "🥔"
+    },
+    {
+      "id": "mint",
+      "name": "Mint (Pudina)",
+      "icon": "🌿"
+    },
+    {
+      "id": "sweet-corn",
+      "name": "Sweet corn",
+      "icon": "🌽",
+      "unit": "piece"
+    },
+    {
+      "id": "capsicum",
+      "name": "Green capsicum",
+      "icon": "🫑"
+    },
+    {
+      "id": "cluster-beans",
+      "name": "Cluster beans (Guar)",
+      "icon": "🌿"
+    },
+    {
+      "id": "bottle-gourd",
+      "name": "Bottle gourd (Lauki)",
+      "icon": "🥒",
+      "unit": "piece"
+    },
+    {
+      "id": "coriander",
+      "name": "Coriander (Dhania)",
+      "icon": "🌿"
+    },
+    {
+      "id": "country-eggs",
+      "name": "Free-range country eggs",
+      "icon": "🥚",
+      "unit": "egg"
+    }
+  ],
+  "date": "",
+  "notes": ""
+}
