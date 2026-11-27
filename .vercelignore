@@ -1,0 +1,5 @@
+.git
+tests
+database.sql
+SETUP.md
+node_modules
