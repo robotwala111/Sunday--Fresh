@@ -523,6 +523,23 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
+
+    .hero { padding:32px 0 38px; grid-template-columns:minmax(0,1fr) 250px; gap:45px; }
+    .hero h1 { font-size:clamp(38px,4.7vw,58px); letter-spacing:-2.5px; }
+    .hero-copy > p { font-size:15px; margin-top:15px; }
+    .poster-frame { max-width:230px; border-width:5px; border-radius:18px; box-shadow:0 12px 32px #1f37261a; }
+    .order-section { padding-top:32px; }
+    .basket-estimate { margin-top:14px; padding:12px; background:var(--green-50); border-radius:9px; display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--green-900); }
+    .remember-details { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:11px; color:var(--muted); }
+    .remember-details input { accent-color:var(--green-900); }
+    .confirmation { max-width:700px; background:white; border:1px solid var(--line); border-radius:20px; padding:clamp(24px,5vw,44px); margin:0 auto; }
+    .confirmation-check { display:grid; place-items:center; width:54px; height:54px; border-radius:50%; background:#eaf4e4; color:#397344; font-size:27px; margin-bottom:22px; }
+    .confirmation > p:not(.eyebrow) { color:var(--muted); font-size:14px; line-height:1.7; }
+    .receipt-reference { display:inline-block; background:#f2f6ee; color:#4e7146; padding:8px 12px; border-radius:7px; font-size:12px; font-weight:750; margin:10px 0 20px; }
+    .receipt-items { display:grid; gap:12px; padding:18px 0; border-block:1px solid var(--line); }
+    .confirmation small { display:block; margin-top:20px; color:var(--muted); font-size:11px; line-height:1.6; }
+    .checkout-submit:disabled { opacity:.6; cursor:wait; transform:none; }
+    @media(max-width:680px) { .hero { grid-template-columns:1fr; padding:28px 0; gap:18px; } .poster-frame { display:none; } .hero h1 br { display:none; } .hero-copy { text-align:left; } .hero-copy .eyebrow,.hero-actions { justify-content:flex-start; } .hero h1 { font-size:42px; margin:0; } .hero-copy > p { margin:12px 0 0; } .hero-actions { gap:12px; } .hero .delivery-note { font-size:11px; } .checkout-panel .checkout-submit { display:inline-flex; } .confirmation .primary-link { font-size:13px; } }
   </style>
 </head>
 <body>
@@ -537,7 +554,7 @@
         </span>
         <span>Sunday Fresh<small>Fresh every Sunday</small></span>
       </a>
-      <div class="hero-actions" style="margin:0;gap:12px"><a href="#manage" hidden>Manage weekly list</a><a class="nav-order" href="#order">Build your basket</a></div>
+      <div class="hero-actions" style="margin:0;gap:12px"><a class="nav-order" href="#order">Build your basket</a></div>
     </nav>
   </header>
 
@@ -545,8 +562,8 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">Every Sunday · SJR Society</p>
-        <h1 id="hero-title">A fresher week starts here.</h1>
-        <p>Farm-fresh vegetables, sourced from local farmers and brought to your doorstep. Choose what you need and send your order on WhatsApp.</p>
+        <h1 id="hero-title">Fresh picks.<br> A happier week.</h1>
+        <p>Farm-fresh vegetables from local farmers, delivered to your doorstep. Choose your quantities, send your requirements, and leave the rest to us.</p>
         <div class="hero-actions">
           <a class="primary-link" href="#order">
             Start your order
@@ -562,35 +579,13 @@
       </div>
     </section>
 
-    <section id="manage" class="order-section" aria-labelledby="manage-title" hidden>
-      <button class="manager-button secondary" id="close-manager" type="button" style="float:right;margin-bottom:16px">Close manager</button>
-      <div class="section-heading"><div><p class="eyebrow">Ready for this week</p><h2 id="manage-title">Manage weekly list</h2></div><p>Add and update this week’s vegetables and available quantities. Changes save for every customer.</p></div>
-      <div>
-        <div class="catalog-panel">
-          <form id="vegetable-form">
-            <div class="manager-fields">
-              <div class="field"><label for="vegetable-name">Vegetable name</label><input id="vegetable-name" maxlength="80" required placeholder="e.g. Spinach"></div>
-              <div class="field"><label for="vegetable-unit">Sold by</label><select id="vegetable-unit"><option value="">Weight (grams / kg)</option><option value="piece">Pieces</option><option value="bunch">Bunches</option><option value="egg">Eggs</option></select></div>
-              <div class="field"><label for="vegetable-stock">Available quantity (optional)</label><input id="vegetable-stock" type="number" min="0" step="0.001" placeholder="e.g. 10"><small id="stock-unit">In kg. Leave blank if unconfirmed; 0 means sold out.</small></div>
-            </div>
-            <div class="manager-actions"><button class="manager-button" id="save-vegetable" type="submit">Add vegetable</button><button class="manager-button secondary" id="cancel-edit" type="button" hidden>Cancel edit</button></div>
-          </form>
-          <div id="manager-list" class="manager-list"></div>
-          <div class="manager-actions"><button class="manager-button secondary" id="retry-save" type="button" hidden>Retry saving</button></div>
-          <div class="field"><label for="delivery-date">Delivery date</label><input id="delivery-date" type="date"></div>
-          <div class="field"><label for="weekly-notes">Weekly announcement (optional)</label><textarea id="weekly-notes" maxlength="500" placeholder="Order by Saturday evening. Delivery on Sunday."></textarea></div>
-          <p id="manager-status" class="form-status" role="status"></p>
-        </div>
-      </div>
-    </section>
-
     <section id="order" class="order-section" aria-labelledby="order-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Simple, fresh, sorted</p>
           <h2 id="order-title">Build your basket</h2>
         </div>
-        <p>Tap a weight to add it, or choose Custom to enter grams. Enter the number of eggs, sweet corn, or bottle gourd pieces you want. We’ll confirm availability and prices on WhatsApp.</p>
+        <p>Choose your vegetables and quantities. Submit your requirements once — we’ll take care of availability, pricing and delivery.</p>
       </div>
 
       <p id="weekly-summary" class="delivery-note" hidden></p>
@@ -598,7 +593,7 @@
         <div class="order-layout">
           <section class="catalog-panel" aria-labelledby="catalog-title">
             <div class="catalog-top">
-              <h3 id="catalog-title">Choose vegetables</h3>
+              <h3 id="catalog-title">This week’s vegetables</h3>
               <span id="selection-count" class="selection-count" aria-live="polite">0 items selected</span>
             </div>
             <label class="search-wrap">
@@ -608,7 +603,7 @@
               </svg>
               <input id="product-search" class="search-input" type="search" placeholder="Find a vegetable..." autocomplete="off" aria-label="Search vegetables">
             </label>
-            <div id="product-grid" class="product-grid"></div>
+            <div id="product-grid" class="product-grid"><p class="no-results">Loading this week’s fresh picks…</p></div><button id="retry-catalog" class="manager-button secondary" type="button" hidden>Retry loading vegetables</button>
           </section>
 
           <aside class="checkout-panel" aria-labelledby="checkout-title">
@@ -620,7 +615,7 @@
               <p class="basket-empty">Your basket is empty. Add a few fresh favourites to get started.</p>
             </div>
 
-            <p class="details-heading">Delivery details</p>
+            <div id="basket-estimate" class="basket-estimate" hidden></div><p class="details-heading">Where should we deliver?</p>
             <div class="field">
               <label for="customer-name">Your name</label>
               <input id="customer-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Ananya" required>
@@ -629,14 +624,16 @@
               <label for="flat-number">Block &amp; flat number</label>
               <input id="flat-number" name="flat" type="text" autocomplete="street-address" maxlength="60" placeholder="e.g. C-101" required>
             </div>
+            <div class="field"><label for="customer-phone">Mobile number</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="For delivery updates" required></div>
+            <label class="remember-details"><input id="remember-details" type="checkbox" checked> Remember my details on this device</label>
             <div class="field">
-              <label for="order-notes">Anything else? <span>(optional)</span></label>
-              <textarea id="order-notes" name="notes" maxlength="500" placeholder="Add another vegetable or leave a note"></textarea>
+              <label for="order-notes">Other requirements <span>(optional)</span></label>
+              <textarea id="order-notes" name="notes" maxlength="500" placeholder="Tell us what else you need, with quantities"></textarea>
             </div>
-            <p class="price-note">No payment needed here. Send your basket on WhatsApp and we’ll confirm availability and the total before delivery.</p>
+            <p class="price-note">Your requirements go straight to Sunday Fresh. No payment now — we’ll confirm availability and the final total before delivery.</p>
             <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
             <button class="checkout-submit" type="submit">
-              Send order on WhatsApp
+              Submit requirements
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M20 11.6a8.1 8.1 0 0 1-11.9 7.1L4 20l1.3-3.9A8.1 8.1 0 1 1 20 11.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
                 <path d="M8.5 8.2c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.4 2 1.8.2.1.4.1.6-.1l.6-.7c.2-.2.4-.3.6-.2l1.6.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1 .6-1.6.5-1-.1-2.2-.6-3.5-1.7-1.5-1.3-2.4-2.9-2.5-3.9-.1-.7.1-1.2.5-1.5Z" fill="currentColor"/>
@@ -645,472 +642,23 @@
           </aside>
         </div>
       </form>
+      <section id="order-confirmation" class="confirmation" tabindex="-1" hidden>
+        <span class="confirmation-check" aria-hidden="true">✓</span><p class="eyebrow">You’re on the list</p><h2>Requirements received.</h2><p>We’ve saved your request. Sunday Fresh will confirm availability and the final total with you.</p>
+        <span id="receipt-reference" class="receipt-reference"></span><div id="receipt-items" class="receipt-items"></div><p id="receipt-total" class="delivery-note"></p>
+        <div class="hero-actions"><a id="receipt-whatsapp" class="primary-link" target="_blank" rel="noopener noreferrer">Follow up on WhatsApp ↗</a><button id="new-order" class="manager-button secondary" type="button">Place another request</button></div><small>WhatsApp is optional. Your requirements are already recorded.</small>
+      </section>
     </section>
   </main>
 
   <div class="mobile-order-bar">
-    <div class="mobile-count"><span id="mobile-selection-count">0 items selected</span><small>Prices confirmed on WhatsApp</small></div>
-    <button class="checkout-submit" type="submit" form="order-form">Send order <span aria-hidden="true">→</span></button>
+    <div class="mobile-count"><span id="mobile-selection-count">0 items selected</span><small>No payment now · Easy delivery</small></div>
+    <button id="mobile-review" class="checkout-submit" type="button">Review basket <span aria-hidden="true">→</span></button>
   </div>
 
   <footer class="site-footer">
     <div class="page">Sunday Fresh · Fresh vegetables for the SJR Society community</div>
   </footer>
 
-  <script>
-    let products = [
-      { id: 'tomato', name: 'Tomato', icon: '🍅' },
-      { id: 'green-chilli', name: 'Green chilli', icon: '🌶️' },
-      { id: 'brinjal', name: 'Brinjal', icon: '🍆' },
-      { id: 'okra', name: 'Ladies finger (Okra)', icon: '🥬' },
-      { id: 'green-beans', name: 'Fresh green beans', icon: '🫛' },
-      { id: 'carrot', name: 'Carrot', icon: '🥕' },
-      { id: 'cucumber', name: 'Cucumber', icon: '🥒' },
-      { id: 'methi', name: 'Methi (Fenugreek)', icon: '🌿' },
-      { id: 'leafy-vegetables', name: 'Leafy vegetables (assorted)', icon: '🥬' },
-      { id: 'drumstick', name: 'Drumstick (Moringa pods)', icon: '🌱' },
-      { id: 'potato', name: 'Potato', icon: '🥔' },
-      { id: 'mint', name: 'Mint (Pudina)', icon: '🌿' },
-      { id: 'sweet-corn', name: 'Sweet corn', icon: '🌽', unit: 'piece' },
-      { id: 'capsicum', name: 'Green capsicum', icon: '🫑' },
-      { id: 'cluster-beans', name: 'Cluster beans (Guar)', icon: '🌿' },
-      { id: 'bottle-gourd', name: 'Bottle gourd (Lauki)', icon: '🥒', unit: 'piece' },
-      { id: 'coriander', name: 'Coriander (Dhania)', icon: '🌿' },
-      { id: 'country-eggs', name: 'Free-range country eggs', icon: '🥚', unit: 'egg' }
-    ];
-
-    const storageKey = 'sunday-fresh-weekly-v1';
-    let ownerCode = '';
-    let catalogRevision = null;
-    let catalogDirty = false;
-    let managerUnlocked = false;
-    let saveQueue = Promise.resolve();
-    let catalogLoaded = false;
-    const managerForm = document.getElementById('vegetable-form');
-    async function catalogRequest(method = 'GET', body, authenticated = false) {
-      const response = await fetch('/api/catalog', {
-        method, cache: 'no-store', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}),
-          ...(authenticated ? { Authorization: 'Bearer ' + ownerCode } : {}) },
-        ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(20000)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not load the shared vegetable list.');
-      if (!validList(data.catalog)) throw new Error('The shared vegetable list is invalid.');
-      return data;
-    }
-    let weekly = { date: '', notes: '' };
-    function validList(data) {
-      return data && Array.isArray(data.products) && data.products.length <= 100 &&
-        data.products.every(p => p && typeof p.id === 'string' && /^[a-zA-Z0-9-]+$/.test(p.id) &&
-          typeof p.name === 'string' && p.name.trim().length > 0 && p.name.length <= 80 &&
-          [undefined, '', 'piece', 'bunch', 'egg'].includes(p.unit) &&
-          (p.stock == null || (Number.isFinite(p.stock) && p.stock >= 0))) &&
-        new Set(data.products.map(p => p.id)).size === data.products.length;
-    }
-    const managerPanel = document.getElementById('manage');
-    const managerLink = document.querySelector('a[href="#manage"]');
-    let logoTaps = 0;
-    let lastLogoTap = 0;
-    document.querySelector('.brand').addEventListener('click', event => {
-      event.preventDefault();
-      const now = Date.now();
-      logoTaps = now - lastLogoTap < 1200 ? logoTaps + 1 : 1;
-      lastLogoTap = now;
-      if (logoTaps === 5) {
-        logoTaps = 0;
-        managerPanel.hidden = false;
-        managerLink.hidden = false;
-        managerPanel.scrollIntoView({ behavior: 'smooth' });
-        document.getElementById('vegetable-name').focus({ preventScroll: true });
-        unlockManager();
-      } else if (logoTaps === 1) {
-        document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-    document.getElementById('close-manager').addEventListener('click', async () => {
-      await saveQueue;
-      managerPanel.hidden = true;
-      managerLink.hidden = true;
-      ownerCode = ''; managerUnlocked = false;
-      loadPublicCatalog();
-      document.querySelector('.brand').focus({ preventScroll: true });
-      document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
-    });
-    const quantities = Object.fromEntries(products.map(product => [product.id, 0]));
-    const quantityModes = Object.fromEntries(products.map(product => [product.id, '']));
-    const productGrid = document.getElementById('product-grid');
-    const basketList = document.getElementById('basket-list');
-    const status = document.getElementById('form-status');
-
-    const quantityPresets = [
-      { grams: 100, label: '100 g' },
-      { grams: 250, label: '250 g' },
-      { grams: 500, label: '500 g' },
-      { grams: 1000, label: '1 kg' }
-    ];
-
-    function formatQuantity(product, grams) {
-      if (product.unit) return `${grams} ${product.unit === 'bunch' && grams !== 1 ? 'bunches' : product.unit + (grams === 1 ? '' : 's')}`;
-      return grams < 1000 ? `${grams} g` : `${Number((grams / 1000).toFixed(3))} kg`;
-    }
-
-    function renderProducts() {
-      productGrid.replaceChildren();
-      for (const product of products.filter(p => p.stock !== 0)) {
-        const card = document.createElement('article');
-        card.className = 'product-card';
-        card.dataset.product = product.id;
-
-        const icon = document.createElement('span');
-        icon.className = 'product-icon';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = product.icon;
-
-        const info = document.createElement('span');
-        info.className = 'product-info';
-        const name = document.createElement('span');
-        name.className = 'product-name';
-        name.textContent = product.name;
-        const unit = document.createElement('span');
-        unit.className = 'product-unit';
-        unit.textContent = product.unit ? `Number of ${product.unit === 'bunch' ? 'bunches' : product.unit + 's'}` : 'Weight';
-        info.append(name, unit);
-
-        const quantityControl = document.createElement('div');
-        quantityControl.className = 'quantity-control';
-        const customQuantity = document.createElement('label');
-        customQuantity.className = 'custom-quantity';
-        customQuantity.hidden = !product.unit && quantityModes[product.id] !== 'custom';
-        const customInput = document.createElement('input');
-        customInput.type = 'number';
-        customInput.min = '1';
-        customInput.step = '1';
-        customInput.inputMode = 'numeric';
-        if (quantities[product.id] > 0 && (product.unit || quantityModes[product.id] === 'custom')) customInput.value = quantities[product.id];
-        customInput.required = quantityModes[product.id] === 'custom';
-        customInput.placeholder = product.unit ? `Enter number of ${product.unit}s` : 'Enter custom grams';
-        customInput.setAttribute('aria-label', product.unit === 'egg'
-          ? 'Number of free-range country eggs'
-          : product.unit === 'piece'
-            ? `Number of ${product.name.toLowerCase()} pieces`
-            : `Custom quantity in grams for ${product.name}`);
-        const unitLabel = document.createElement('span');
-        unitLabel.setAttribute('aria-hidden', 'true');
-        unitLabel.textContent = product.unit ? `${product.unit}s` : 'g';
-        customQuantity.append(customInput, unitLabel);
-
-        if (product.unit) {
-          quantityControl.append(customQuantity);
-        } else {
-          const options = document.createElement('div');
-          options.className = 'quantity-options';
-          for (const preset of quantityPresets) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'quantity-option';
-            button.dataset.quantityOption = String(preset.grams);
-            button.setAttribute('aria-pressed', 'false');
-            button.textContent = preset.label;
-            button.addEventListener('click', () => {
-              const nextMode = String(preset.grams);
-              quantityModes[product.id] = quantityModes[product.id] === nextMode ? '' : nextMode;
-              quantities[product.id] = quantityModes[product.id] ? preset.grams : 0;
-              customQuantity.hidden = true;
-              customInput.required = false;
-              customInput.value = '';
-              status.textContent = '';
-              updateOrder();
-            });
-            options.append(button);
-          }
-
-          const customButton = document.createElement('button');
-          customButton.type = 'button';
-          customButton.className = 'quantity-option';
-          customButton.dataset.customAmount = 'true';
-          customButton.setAttribute('aria-pressed', 'false');
-          customButton.textContent = 'Custom';
-          customButton.addEventListener('click', () => {
-            if (quantityModes[product.id] === 'custom') {
-              quantityModes[product.id] = '';
-              quantities[product.id] = 0;
-              customQuantity.hidden = true;
-              customInput.required = false;
-              customInput.value = '';
-            } else {
-              quantityModes[product.id] = 'custom';
-              quantities[product.id] = 0;
-              customQuantity.hidden = false;
-              customInput.required = true;
-              customInput.value = '';
-              customInput.focus();
-            }
-            status.textContent = '';
-            updateOrder();
-          });
-          options.append(customButton);
-          quantityControl.append(options, customQuantity);
-        }
-
-        customInput.addEventListener('input', () => {
-          const amount = Number(customInput.value);
-          quantities[product.id] = Number.isInteger(amount) && amount > 0 ? amount : 0;
-          status.textContent = '';
-          updateOrder();
-        });
-
-        card.append(icon, info, quantityControl);
-        productGrid.append(card);
-      }
-    }
-
-    function selectedProducts() {
-      return products.filter(product => quantities[product.id] > 0);
-    }
-
-    function updateOrder() {
-      const selected = selectedProducts();
-      const countText = `${selected.length} item${selected.length === 1 ? '' : 's'} selected`;
-      document.getElementById('selection-count').textContent = countText;
-      document.getElementById('mobile-selection-count').textContent = countText;
-
-      basketList.replaceChildren();
-      if (selected.length === 0) {
-        const empty = document.createElement('p');
-        empty.className = 'basket-empty';
-        empty.textContent = 'Your basket is empty. Add a few fresh favourites to get started.';
-        basketList.append(empty);
-      } else {
-        for (const product of selected) {
-          const row = document.createElement('div');
-          row.className = 'basket-row';
-          const name = document.createElement('span');
-          name.textContent = product.name;
-          const quantity = document.createElement('span');
-          quantity.textContent = formatQuantity(product, quantities[product.id]);
-          row.append(name, quantity);
-          basketList.append(row);
-        }
-      }
-
-      for (const product of products) {
-        const card = productGrid.querySelector(`[data-product="${product.id}"]`);
-        if (!card) continue;
-        card.classList.toggle('is-selected', quantities[product.id] > 0);
-        for (const button of card.querySelectorAll('.quantity-option')) {
-          const isSelected = button.dataset.customAmount === 'true'
-            ? quantityModes[product.id] === 'custom'
-            : quantityModes[product.id] === button.dataset.quantityOption;
-          button.setAttribute('aria-pressed', String(isSelected));
-        }
-      }
-    }
-
-    document.getElementById('product-search').addEventListener('input', event => {
-      const query = event.target.value.trim().toLocaleLowerCase();
-      let visibleProducts = 0;
-      for (const product of products) {
-        const card = productGrid.querySelector(`[data-product="${product.id}"]`);
-        if (!card) continue;
-        card.hidden = !product.name.toLocaleLowerCase().includes(query);
-        if (!card.hidden) visibleProducts += 1;
-      }
-
-      let empty = productGrid.querySelector('.no-results');
-      if (visibleProducts === 0) {
-        if (!empty) {
-          empty = document.createElement('p');
-          empty.className = 'no-results';
-          empty.textContent = 'No vegetables found. Try another search.';
-          productGrid.append(empty);
-        }
-      } else {
-        empty?.remove();
-      }
-    });
-
-    document.getElementById('order-form').addEventListener('submit', event => {
-      event.preventDefault();
-      const selected = selectedProducts();
-      if (selected.length === 0 && !document.getElementById('order-notes').value.trim()) {
-        status.textContent = 'Please add a vegetable or tell us what you need in the note.';
-        document.querySelector('[data-quantity-option], [data-custom-amount]')?.focus();
-        return;
-      }
-
-      const name = document.getElementById('customer-name').value.trim();
-      const flat = document.getElementById('flat-number').value.trim();
-      const notes = document.getElementById('order-notes').value.trim();
-      if (!name || !flat) { status.textContent = 'Please enter your name and flat number.'; return; }
-      if (!catalogLoaded) { status.textContent = 'Please wait for the vegetable list to load, then try again.'; return; }
-      const orderLines = selected.map(product => `- ${product.name}: ${formatQuantity(product, quantities[product.id])}`);
-      status.textContent = 'Continue in WhatsApp to send your order.';
-      const lines = [
-        'Hello Sunday Fresh! I would like to place an order:',
-        '',
-        `Name: ${name}`,
-        `Block / Flat: ${flat}`,
-        '',
-        'Vegetables:',
-        ...orderLines,
-        ...(notes ? ['', `Other requirements: ${notes}`] : []),
-        '',
-        'Please confirm availability and total price. Thank you!'
-      ];
-      window.location.href = `https://wa.me/919108350290?text=${encodeURIComponent(lines.join('\n'))}`;
-    });
-
-    let editingId = null;
-    const managerStatus = document.getElementById('manager-status');
-    const dateInput = document.getElementById('delivery-date');
-    const notesInput = document.getElementById('weekly-notes');
-    dateInput.value = weekly.date;
-    notesInput.value = weekly.notes;
-    function stockText(product) {
-      return product.stock === 0 ? 'Sold out' : product.stock == null ? 'Quantity to be confirmed' : `${product.stock} ${product.unit === 'bunch' ? 'bunches' : product.unit ? product.unit + (product.stock === 1 ? '' : 's') : 'kg'}`;
-    }
-    function refreshWeekly(save = true) {
-      const data = { products, date: dateInput.value, notes: notesInput.value.trim() };
-      const summary = document.getElementById('weekly-summary');
-      summary.textContent = [data.date ? `Delivery: ${data.date}` : '', data.notes].filter(Boolean).join(' · ');
-      summary.hidden = !summary.textContent;
-      if (save) {
-        catalogDirty = true;
-        try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { /* Shared saves do not depend on browser storage. */ }
-        queueCatalogSave(data);
-      }
-      const list = document.getElementById('manager-list');
-      list.replaceChildren();
-      if (!products.length) list.textContent = 'No vegetables yet. Add your first vegetable above.';
-      for (const product of products) {
-        const row = document.createElement('div'); row.className = 'manager-row';
-        const info = document.createElement('div'); info.textContent = product.name;
-        const stock = document.createElement('small'); stock.textContent = stockText(product); info.append(stock);
-        const actions = document.createElement('div'); actions.className = 'manager-actions';
-        for (const label of ['Edit', 'Remove']) {
-          const button = document.createElement('button'); button.type = 'button'; button.className = 'manager-button secondary'; button.textContent = label;
-          button.setAttribute('aria-label', `${label} ${product.name}`);
-          button.onclick = () => {
-            if (label === 'Edit') {
-              editingId = product.id;
-              document.getElementById('vegetable-name').value = product.name;
-              document.getElementById('vegetable-unit').value = product.unit || '';
-              document.getElementById('vegetable-stock').value = product.stock ?? '';
-              document.getElementById('vegetable-unit').dispatchEvent(new Event('change'));
-              document.getElementById('save-vegetable').textContent = 'Save changes';
-              document.getElementById('cancel-edit').hidden = false;
-              document.getElementById('vegetable-name').focus();
-            } else {
-              products = products.filter(p => p.id !== product.id);
-              delete quantities[product.id]; delete quantityModes[product.id];
-              if (editingId === product.id) resetEditor();
-              catalogChanged();
-            }
-          };
-          actions.append(button);
-        }
-        row.append(info, actions); list.append(row);
-      }
-    }
-    function resetEditor() {
-      editingId = null; document.getElementById('vegetable-form').reset();
-      document.getElementById('save-vegetable').textContent = 'Add vegetable';
-      document.getElementById('cancel-edit').hidden = true;
-      document.getElementById('vegetable-unit').dispatchEvent(new Event('change'));
-    }
-    function catalogChanged() {
-      for (const p of products) { quantities[p.id] = 0; quantityModes[p.id] = ''; }
-      renderProducts(); updateOrder(); refreshWeekly();
-      document.getElementById('product-search').dispatchEvent(new Event('input'));
-    }
-    document.getElementById('vegetable-unit').onchange = event => {
-      const counted = Boolean(event.target.value);
-      const input = document.getElementById('vegetable-stock'); input.step = counted ? '1' : '0.001';
-      document.getElementById('stock-unit').textContent = `In ${counted ? (event.target.value === 'bunch' ? 'bunches' : event.target.value + 's') : 'kg'}. Leave blank if unconfirmed; 0 means sold out.`;
-    };
-    document.getElementById('cancel-edit').onclick = resetEditor;
-    document.getElementById('vegetable-form').onsubmit = event => {
-      event.preventDefault();
-      const name = document.getElementById('vegetable-name').value.trim();
-      if (!name) return;
-      if (products.some(p => p.id !== editingId && p.name.toLowerCase() === name.toLowerCase())) { managerStatus.textContent = 'This vegetable already exists. Edit its quantity instead.'; return; }
-      if (!editingId && products.length >= 100) { managerStatus.textContent = 'Please keep the weekly list to 100 items or fewer.'; return; }
-      const stockValue = document.getElementById('vegetable-stock').value;
-      const product = { id: editingId || 'veg-' + crypto.randomUUID(), name, icon: '🥬', unit: document.getElementById('vegetable-unit').value, stock: stockValue === '' ? null : Number(stockValue) };
-      const index = products.findIndex(p => p.id === editingId);
-      if (index < 0) products.push(product); else products[index] = { ...products[index], ...product };
-      resetEditor(); catalogChanged();
-    };
-    dateInput.onchange = () => refreshWeekly(); notesInput.onchange = () => refreshWeekly();
-    function setManagerEditable(editable) {
-      managerForm.querySelectorAll('input, select, button').forEach(control => control.disabled = !editable);
-      dateInput.disabled = !editable; notesInput.disabled = !editable;
-    }
-    function applyCatalog(data) {
-      const previous = new Map(products.map(p => [p.id, p]));
-      products = data.catalog.products;
-      for (const p of products) {
-        if (!previous.has(p.id) || (previous.get(p.id).unit || '') !== (p.unit || '') || p.stock === 0) { quantities[p.id] = 0; quantityModes[p.id] = ''; }
-        quantities[p.id] ??= 0; quantityModes[p.id] ??= '';
-      }
-      dateInput.value = data.catalog.date || ''; notesInput.value = data.catalog.notes || '';
-      catalogRevision = data.revision; catalogLoaded = true;
-      renderProducts(); updateOrder(); refreshWeekly(false);
-      document.getElementById('product-search').dispatchEvent(new Event('input'));
-    }
-    async function loadPublicCatalog() {
-      try {
-        const data = await catalogRequest();
-        if (!managerPanel.hidden) return;
-        if (!catalogLoaded || data.revision !== catalogRevision || catalogDirty) applyCatalog(data);
-        catalogDirty = false; status.textContent = '';
-      } catch (error) { status.textContent = 'Could not refresh vegetables: ' + error.message; }
-    }
-    async function unlockManager() {
-      setManagerEditable(false);
-      managerStatus.textContent = 'Enter your private edit code to update the list for everyone.';
-      try { ownerCode = sessionStorage.getItem('sunday-fresh-owner-code') || ''; } catch {}
-      if (!ownerCode) ownerCode = prompt('Private edit code (only you need this; customers can order without it):') || '';
-      if (!ownerCode) return;
-      try {
-        await saveQueue;
-        const data = await catalogRequest('GET', undefined, true);
-        if (managerPanel.hidden) return;
-        applyCatalog(data); catalogDirty = false; managerUnlocked = true;
-        try { sessionStorage.setItem('sunday-fresh-owner-code', ownerCode); } catch {}
-        setManagerEditable(true);
-        managerStatus.textContent = 'Connected. Changes save automatically for everyone.';
-      } catch (error) {
-        ownerCode = ''; managerUnlocked = false;
-        try { sessionStorage.removeItem('sunday-fresh-owner-code'); } catch {}
-        managerStatus.textContent = error.message + ' Close and reopen the manager to retry.';
-      }
-    }
-    function queueCatalogSave(data) {
-      if (!managerUnlocked) { managerStatus.textContent = 'Unlock the manager before saving changes.'; return; }
-      const snapshot = JSON.parse(JSON.stringify(data));
-      saveQueue = saveQueue.then(async () => {
-        managerStatus.textContent = 'Saving for everyone…';
-        try {
-          const saved = await catalogRequest('POST', { catalog: snapshot, revision: catalogRevision }, true);
-          catalogRevision = saved.revision; catalogDirty = false;
-          managerStatus.textContent = 'Saved. Every customer will see the updated list.';
-          document.getElementById('retry-save').hidden = true;
-        } catch (error) {
-          catalogDirty = true;
-          managerStatus.textContent = 'Not saved for customers: ' + error.message;
-          document.getElementById('retry-save').hidden = false;
-        }
-      });
-    }
-    document.getElementById('retry-save').onclick = () => refreshWeekly();
-    refreshWeekly(false);
-    renderProducts();
-    updateOrder();
-    setManagerEditable(false);
-    loadPublicCatalog();
-    setInterval(() => { if (!document.hidden && managerPanel.hidden) loadPublicCatalog(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && managerPanel.hidden) loadPublicCatalog(); });
-  </script>
+  <script src="storefront.js"></script>
 </body>
 </html>

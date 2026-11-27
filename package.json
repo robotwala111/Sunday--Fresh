@@ -1,7 +1,7 @@
 {
   "name": "sunday-fresh",
   "version": "1.0.0",
-  "description": "Sunday Fresh shared vegetable catalog and WhatsApp ordering",
+  "description": "Sunday Fresh customer ordering and private stock management",
   "directories": {
     "test": "tests"
   },

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#174c32"><title>Sunday Fresh · Admin</title><link rel="stylesheet" href="admin.css"></head>
+<body>
+  <section id="unlock" class="unlock-screen">
+    <form id="unlock-form" class="unlock-card">
+      <a class="wordmark" href="/">✳ Sunday Fresh</a><p class="eyebrow">OWNER WORKSPACE</p><h1>Everything for<br>your next delivery.</h1><p class="muted">Manage your vegetables, stock and customer orders in one place.</p>
+      <label for="owner-code">Private edit code</label><input id="owner-code" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="100" placeholder="Enter your code">
+      <button class="button primary" type="submit">Open dashboard <span>→</span></button><p id="unlock-status" class="status" role="status"></p><a class="quiet-link" href="/">← Customer storefront</a>
+    </form><div class="unlock-art" aria-hidden="true"><span>🌿</span><p>A little planning.<br>A fresher Sunday.</p></div>
+  </section>
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar"><a class="wordmark" href="/">✳ Sunday Fresh</a><button id="mobile-lock" class="button secondary mobile-only" type="button">Lock</button><span class="workspace-label">OWNER WORKSPACE</span>
+      <nav aria-label="Admin navigation"><button class="nav-item active" data-tab="inventory" type="button">▦ <span>Stock</span></button><button class="nav-item" data-tab="orders" type="button">☷ <span>Orders</span><b id="nav-order-count">0</b></button><button class="nav-item" data-tab="settings" type="button">⚙ <span>Settings</span></button></nav>
+      <div class="sidebar-bottom"><a href="/" target="_blank" rel="noopener">View storefront ↗</a><button id="lock-admin" type="button">Lock dashboard</button><small>Fresh every Sunday.<br>Thoughtfully managed.</small></div>
+    </aside>
+    <main class="admin-main">
+      <header class="topbar"><div><span class="eyebrow">SUNDAY FRESH / OVERVIEW</span><p id="delivery-label">This week’s delivery</p></div><div class="topbar-actions"><span id="orders-open" class="pill">Orders open</span><button id="refresh-admin" class="button secondary" type="button">↻ Refresh</button></div></header>
+      <div class="page-heading"><div><h1 id="page-title">Stock &amp; catalog</h1><p id="page-description">Know what’s booked, what’s left, and what to buy.</p></div><button id="add-product" class="button primary" type="button">＋ Add vegetable</button></div>
+      <div class="metrics" aria-label="Weekly overview"><article><span>Orders this week</span><strong id="metric-orders">0</strong><small>Excludes cancelled orders</small></article><article><span>Pending delivery</span><strong id="metric-pending">0</strong><small>Received, confirmed or packed</small></article><article><span>Delivered</span><strong id="metric-delivered">0</strong><small>Completed customer orders</small></article><article class="shortage-metric"><span>Vegetables to buy</span><strong id="metric-shortages">0</strong><small>Demand above available stock</small></article></div>
+      <div class="live-status"><span id="admin-status" role="status">Loading your workspace…</span><small id="last-updated"></small></div>
+      <section id="tab-inventory" class="panel tab-panel">
+        <div class="panel-heading"><div><h2>Your weekly stock</h2><p>Stock is the total you have for this week. Booking totals update automatically.</p></div><button id="copy-shortages" class="button secondary" type="button">Copy buying list</button></div>
+        <div class="inventory-searchbar"><input id="inventory-search" type="search" placeholder="Find a vegetable…" aria-label="Search stock"></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Vegetable</th><th scope="col">In stock</th><th scope="col">Booked</th><th scope="col">Remaining</th><th scope="col">To deliver</th><th scope="col">Buy more</th><th scope="col">Price / unit</th><th scope="col">Manage</th></tr></thead><tbody id="inventory-body"></tbody></table></div>
+        <p id="inventory-empty" class="empty" hidden>Add your first vegetable to get this week started.</p>
+        <div class="table-note"><span><i class="dot"></i> Customer-visible</span><span>Hidden items stay in your stock overview. Booked includes delivered orders; cancelled orders are excluded.</span></div>
+      </section>
+      <section id="tab-orders" class="tab-panel" hidden>
+        <div class="panel order-toolbar"><div><h2>Customer orders</h2><p>Orders are recorded here as soon as customers submit them.</p></div><div class="order-filters"><input id="order-search" type="search" placeholder="Search name, flat or reference" aria-label="Search customer orders"><select id="order-filter" aria-label="Filter order status"><option value="active">Active orders</option><option value="all">All orders</option><option value="received">Received</option><option value="confirmed">Confirmed</option><option value="packed">Packed</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><button id="export-orders" class="button secondary" type="button">Export CSV</button></div></div>
+        <div id="orders-list" class="orders-list"></div>
+      </section>
+      <section id="tab-settings" class="panel tab-panel settings-panel" hidden><h2>Plan your next delivery</h2><p class="muted">These details appear on the customer storefront.</p>
+        <form id="settings-form"><label for="admin-date">Delivery date</label><input id="admin-date" type="date"><label for="admin-notes">Customer announcement</label><textarea id="admin-notes" maxlength="500" rows="4" placeholder="Order by Saturday evening. Delivery on Sunday morning."></textarea><label class="check-label"><input id="admin-accepting" type="checkbox"> Accept customer orders</label><p class="muted small">Close orders when your delivery round is full. Customers can still browse the list.</p><button class="button primary" type="submit">Save delivery settings</button></form>
+        <div class="new-week"><h3>Start a fresh week</h3><p>Archive this week’s orders and clear delivery details. Your vegetables and stock stay, and orders pause until you update the stock and reopen ordering. Finish or cancel pending orders first.</p><button id="new-week" class="button secondary" type="button">Start new week</button></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="product-dialog"><form id="product-form"><div class="dialog-heading"><div><p class="eyebrow">WEEKLY CATALOG</p><h2 id="product-dialog-title">Add vegetable</h2></div><button class="icon-button" id="close-product" type="button" aria-label="Close vegetable editor">×</button></div>
+    <label for="product-name">Vegetable name</label><input id="product-name" maxlength="80" required placeholder="e.g. Fresh spinach">
+    <label for="product-unit">Sold by</label><select id="product-unit"><option value="">Weight (kg)</option><option value="piece">Pieces</option><option value="bunch">Bunches</option><option value="egg">Eggs</option></select>
+    <div class="form-columns"><div><label id="stock-label" for="product-stock">Total stock (kg)</label><input id="product-stock" type="number" min="0" max="100000" step="0.001" placeholder="Not confirmed"></div><div><label id="price-label" for="product-price">Price per kg (₹)</label><input id="product-price" type="number" min="0" max="100000" step="0.01" placeholder="Optional"></div></div>
+    <p class="muted small">Stock 0 means you need to source it. Hide the item below if you don’t want customers to order it.</p><label class="check-label"><input id="product-available" type="checkbox" checked> Show to customers this week</label>
+    <p id="product-status" class="status" role="status"></p><div class="dialog-actions"><button id="cancel-product" class="button secondary" type="button">Cancel</button><button id="save-product" class="button primary" type="submit">Save vegetable</button></div>
+  </form></dialog>
+  <script src="admin.js"></script>
+</body></html>

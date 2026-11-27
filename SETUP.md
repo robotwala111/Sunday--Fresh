@@ -1,32 +1,42 @@
-# Sunday Fresh: shared vegetable list
+# Sunday Fresh operations
 
-The live website uses a private Vercel Blob file for its weekly catalog. Supabase is not required. Orders still go directly to WhatsApp; automatic order recording and stock totals remain on hold.
+## Customer storefront
 
-## Manage the list
+Customers use https://sunday-fresh.vercel.app to choose vegetables, enter quantities and submit their requirements. Name, flat number and mobile number are required. Details can be remembered on the customer's device with their consent.
 
-1. Open https://sunday-fresh.vercel.app .
-2. Tap the Sunday Fresh logo five times quickly.
-3. Enter your private edit code. The code is in the local `.env.owner-code` file. It is not committed or included in the deployed website. This tab remembers it for the session.
-4. Add, edit, or remove vegetables. Changes save automatically for everyone. Wait for **Saved. Every customer will see the updated list.**
-5. Delivery date and announcement save when their fields lose focus after being changed.
+Submitting saves the order automatically before showing a confirmation and reference number. WhatsApp is an optional follow-up, not the order-recording mechanism. Connection-error retries reuse the same reference to prevent duplicate orders. Refreshing the tab preserves its latest receipt; choose Place another request for a new order.
 
-Customer pages load the same shared catalog and check for updates every 30 seconds while visible, as well as when returning to the tab. Existing basket quantities are preserved for unchanged products. Sold-out items (stock zero) disappear from the customer catalog. Exact available stock stays in the owner view.
+Prices are optional. Where supplied, the basket shows an estimated total. Other requirements are recorded as notes and must be reviewed separately; unlisted vegetables in free-text notes do not create numeric stock bookings automatically. No payments are collected.
 
-If a save fails, the manager clearly says it was **not saved for customers**. Use Retry saving after a temporary connection error. If another owner tab has changed the list, close and reopen the manager to load the latest version before editing again. Closing the manager waits for queued saves.
+## Admin dashboard
 
-## Hosting
+Open https://sunday-fresh.vercel.app/admin.html or tap the storefront logo five times quickly. Enter the private edit code from the local `.env.owner-code` file. This code is stored in the production CATALOG_OWNER_CODE environment variable; it is never included in the deployed frontend. The browser tab remembers it until locked or closed.
 
-- Vercel project: `robotwala111/sunday-fresh`
-- Private Blob store: `sunday-fresh-catalog`
-- Catalog file: `weekly-catalog.json`
-- The API uses `BLOB_READ_WRITE_TOKEN`, provisioned by connecting the store to the project.
-- `CATALOG_OWNER_CODE` is a sensitive production environment variable. Keep it out of Git and frontend code. Rotate it in Vercel if it is shared accidentally, then redeploy.
-- `data/default-catalog.json` is the initial catalog, used if the shared file is absent. After initialization, edits to this source file do not overwrite the live catalog.
-- The API disables response caching and reads the latest private blob. Conditional writes protect against overwriting another session’s changes.
-- `config.js`, `database.sql`, and the database tests are inactive preparation for possible future Supabase order tracking. The live page does not load that integration.
+- **Stock & catalog:** add/edit vegetables, units, available stock, optional prices and customer visibility. Stock can also be edited directly in the table. Changes save for all customers. Use search to find a vegetable quickly.
+- **In stock** is the total quantity sourced for the delivery week, including quantities already delivered. When you buy more, increase this total; do not subtract it manually when an order arrives.
+- **Booked** includes all non-cancelled orders for this week, including delivered orders.
+- **Remaining** = max(total stock minus booked, 0).
+- **To deliver** includes received, confirmed and packed quantities, excluding delivered/cancelled orders.
+- **Buy more** = max(booked minus total stock, 0). Unconfirmed stock is displayed as Not set. Copy buying list includes these items for review.
+- **Visibility** is separate from stock. Zero stock can still collect customer requirements. Hide an item to stop new orders for it. Vegetables with active orders can be hidden but cannot be deleted or have units changed until a new week.
+- **Customer orders:** search by name/flat/reference, filter by status, contact customers on WhatsApp, update fulfillment status, and export CSV. Cancelling releases its booked quantities automatically.
+- **Delivery settings:** set the delivery date, announcement and whether orders are accepted. Save the form to publish these settings.
+- **Start new week:** complete/cancel all pending deliveries first. Previous orders remain stored but leave the current dashboard. Stock is retained, delivery details reset and ordering pauses. Update stock/date and reopen orders for the next week.
 
-Run `npm install`, then `npm test`. Tests cover API authorization, quantity validation, concurrent updates, separate customer/owner browsers, failed saves, and the dormant database workflow.
+Dashboard data refreshes every 15 seconds while visible, pausing while editing stock, settings or the vegetable dialog. The storefront checks the published catalog every 30 seconds. Use Refresh for an immediate dashboard update.
 
-Deploy with `vercel deploy --prod`. Production secrets and storage are already connected to the existing project.
+## Storage and deployment
 
-Vercel references: [Private storage](https://vercel.com/docs/vercel-blob/private-storage), [Blob SDK](https://vercel.com/docs/vercel-blob/using-blob-sdk).
+Vercel project: robotwala111/sunday-fresh. Private Blob store: sunday-fresh-catalog. The private weekly-catalog.json file contains a versioned catalog, delivery-week ID and order records. Existing catalog data migrates automatically on the first write, preserving all vegetables and stock.
+
+Catalog updates, order submissions and status changes use conditional writes and retry conflicts, so simultaneous submissions do not overwrite each other. Catalog revisions are separate from order writes, so a new order does not invalidate a stock edit. Failed saves are clearly shown; do not assume an error means that an order was not received—retry the same request.
+
+Public API responses exclude private stock amounts and all customer records. Admin reads/writes require the private edit code. BLOB_READ_WRITE_TOKEN is supplied by Vercel's connected private store. Keep environment files out of Git and deployment artifacts. Rotate the owner code through Vercel environment settings if needed and redeploy.
+
+This is intended for the society's weekly ordering volume. Historical order records stay in the private store; for a larger store or long-running high-volume operations, move records to a transactional database and add stronger owner authentication and order abuse controls.
+
+Run npm install and npm test. Deploy with vercel deploy --prod. Test customer submission, owner totals, duplicate retries, cancellation and mobile layout before a delivery round.
+
+The old config.js/database.sql files are inactive Supabase preparation. No Supabase setup is needed for the current workflow.
+
+Vercel references: [Private storage](https://vercel.com/docs/vercel-blob/private-storage), [Blob SDK and conditional writes](https://vercel.com/docs/vercel-blob/using-blob-sdk).
