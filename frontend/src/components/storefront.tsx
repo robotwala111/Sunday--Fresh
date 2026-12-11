@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { checkoutSchema } from '../../../shared/checkout';
 import { Button } from './ui/button';
+import { QuantityForm } from './quantity-form';
 import { useCart } from './cart-context';
 import {
   getCatalogue,
@@ -33,7 +34,7 @@ function ProductCard({
   acceptingOrders,
 }: {
   product: CatalogueProduct;
-  add: (value: CatalogueProduct) => void;
+  add: (value: CatalogueProduct, quantity?: number) => boolean;
   acceptingOrders: boolean;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -41,13 +42,13 @@ function ProductCard({
     ? supabase?.storage.from('freshclub-products').getPublicUrl(product.image_path).data.publicUrl
     : undefined;
   const unitLabel =
-    product.pricing_mode === 'actual_weight' ? `${product.min_quantity} g portions` : product.unit;
+    product.pricing_mode === 'actual_weight' ? 'Choose grams or kilograms' : product.unit;
 
   return (
     <article className="product-card">
       <div className="product-image">
         {image && !imageFailed ? (
-          <img src={image} alt="" loading="lazy" onError={() => setImageFailed(true)} />
+          <img src={image} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} />
         ) : (
           <span aria-hidden="true">🥬</span>
         )}
@@ -62,9 +63,11 @@ function ProductCard({
         <div className="product-card-bottom">
           <p className="muted">{unitLabel}</p>
           {product.available && acceptingOrders ? (
-            <Button onClick={() => add(product)} aria-label={`Add ${product.name} to cart`}>
-              Add
-            </Button>
+            <QuantityForm
+              product={product}
+              onSave={(quantity) => add(product, quantity)}
+              action="Add"
+            />
           ) : (
             <span className="sold-out">{acceptingOrders ? 'Unavailable' : 'Ordering closed'}</span>
           )}
@@ -299,29 +302,13 @@ export function CartPage() {
                     {line.product.variant} · {line.product.unit}
                   </p>
                 </div>
-                <div className="quantity-control" aria-label={`Quantity of ${line.product.name}`}>
-                  <button
-                    aria-label={`Decrease ${line.product.name}`}
-                    disabled={line.quantity <= line.product.min_quantity}
-                    onClick={() =>
-                      cart.change(line.product.id, line.quantity - line.product.quantity_step)
-                    }
-                  >
-                    −
-                  </button>
-                  <span>
-                    {line.quantity}
-                    {line.product.pricing_mode === 'actual_weight' ? ' g' : ''}
-                  </span>
-                  <button
-                    aria-label={`Increase ${line.product.name}`}
-                    onClick={() =>
-                      cart.change(line.product.id, line.quantity + line.product.quantity_step)
-                    }
-                  >
-                    +
-                  </button>
-                </div>
+                <QuantityForm
+                  key={`${line.product.id}:${line.quantity}`}
+                  product={line.product}
+                  quantity={line.quantity}
+                  onSave={(quantity) => cart.change(line.product.id, quantity)}
+                  action="Update"
+                />
                 <button className="remove-button" onClick={() => cart.remove(line.product.id)}>
                   Remove
                 </button>
@@ -567,14 +554,14 @@ export function ConfirmationPage() {
     return (
       <div className="empty-panel content-page">
         <h1>Order details aren’t available in this tab.</h1>
-        <p>Use your saved orders to track the order securely.</p>
-        <Link className="button-link" to="/track">
-          Track an order
+        <p>Please keep your order reference after checkout.</p>
+        <Link className="button-link" to="/">
+          Back to the shop
         </Link>
       </div>
     );
   }
-  const { receipt, access, preference } = state;
+  const { receipt, preference } = state;
   return (
     <section className="confirmation-card">
       <div className="success-mark" aria-hidden="true">
@@ -597,11 +584,8 @@ export function ConfirmationPage() {
       <p className="small-note">
         Payment is not collected now. Your final amount is confirmed after packing.
       </p>
-      <Link className="button-link button-full" to="/track" state={{ access }}>
-        Track your order
-      </Link>
-      <Link className="subtle-link" to="/">
-        Back to the market
+      <Link className="button-link button-full" to="/">
+        Continue shopping
       </Link>
     </section>
   );

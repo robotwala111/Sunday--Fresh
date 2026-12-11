@@ -7,7 +7,7 @@ export type CartContextValue = {
   items: CartLine[];
   count: number;
   estimatedTotal: number | null;
-  add: (product: CatalogueProduct) => void;
+  add: (product: CatalogueProduct, quantity?: number) => boolean;
   change: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;

@@ -1,12 +1,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from './app';
 import { CartProvider } from './components/cart';
 import { CartPage, CheckoutPage, ConfirmationPage, Storefront } from './components/storefront';
 import { Admin, Login } from './components/admin';
-import { TrackingPage } from './components/tracking';
 import { queryClient } from './lib/query-client';
 import './styles.css';
 createRoot(document.getElementById('root')!).render(
@@ -20,7 +19,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="cart" element={<CartPage />} />
               <Route path="checkout" element={<CheckoutPage />} />
               <Route path="order-confirmation" element={<ConfirmationPage />} />
-              <Route path="track" element={<TrackingPage />} />
+              <Route path="track" element={<Navigate to="/" replace />} />
               <Route path="login" element={<Login />} />
               <Route path="admin/*" element={<Admin />} />
               <Route

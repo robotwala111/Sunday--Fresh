@@ -7,6 +7,8 @@ import type { Json, Tables } from '../types/database.generated';
 import { money } from '../../../shared/catalogue';
 import {
   adjustStock,
+  uploadProductImage,
+  removeUnusedProductImage,
   configureBusiness,
   finaliseInvoice,
   getAdminWorkspace,
@@ -20,6 +22,7 @@ import { guestReceiptSchema, type GuestReceipt } from '../services/commerce';
 import { queryClient } from '../lib/query-client';
 import { supabase } from '../lib/supabase';
 import { Button } from './ui/button';
+import { validateProductImage } from '../lib/product-images';
 
 type Workspace = Awaited<ReturnType<typeof getAdminWorkspace>>;
 type NoticeRunner = (action: () => Promise<unknown>, message: string) => Promise<boolean>;
@@ -127,7 +130,7 @@ function AdminHeader({
 }
 
 function Overview({ data }: { data: Workspace }) {
-  const activeRound = data.rounds.find((round) => round.active);
+  const activeRound = data.rounds.filter((round) => round.active && round.delivery_date >= dateInKolkata(new Date())).sort((a, b) => a.delivery_date.localeCompare(b.delivery_date))[0];
   const orders = activeRound
     ? data.orders.filter((order) => order.round_id === activeRound.id)
     : [];
@@ -145,7 +148,7 @@ function Overview({ data }: { data: Workspace }) {
       <div className="admin-section-heading">
         <div>
           <p className="eyebrow">
-            {activeRound ? `Active Saturday · ${deliveryDate}` : 'Your business at a glance'}
+            {activeRound ? `Next delivery · ${deliveryDate}` : 'Your business at a glance'}
           </p>
           <h2>Overview</h2>
         </div>
@@ -155,9 +158,9 @@ function Overview({ data }: { data: Workspace }) {
       </div>
       <div className="metric-grid">
         <Metric
-          label="Orders this Saturday"
+          label="Orders for next delivery"
           value={orders.length}
-          detail="Across delivery and pickup"
+          detail="Customer delivery orders"
         />
         <Metric label="Need confirmation" value={waiting} detail="New orders to review" />
         <Metric label="Packed for delivery" value={packed} detail="Ready to complete delivery" />
@@ -431,7 +434,7 @@ function OrderDetails({
           <div className="customer-contact">
             <strong>{customerName || 'Customer'}</strong>
             <a href={`tel:${phone}`}>{phone}</a>
-            <span>{fulfilment === 'pickup' ? 'Saturday stall pickup' : address}</span>
+            <span>{fulfilment === 'pickup' ? 'Stall pickup' : address}</span>
           </div>
           <div className="order-detail-meta">
             <StatusPill value={detail.data.status} />
@@ -828,6 +831,67 @@ function CategoryManager({
   );
 }
 
+function ProductPhotoField({ path }: { path: string | null }) {
+  const [preview, setPreview] = useState('');
+  const [error, setError] = useState('');
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+  const existing = path
+    ? supabase?.storage.from('freshclub-products').getPublicUrl(path).data.publicUrl
+    : '';
+  return (
+    <div className="product-photo-field">
+      {(preview || existing) && (
+        <img
+          className="product-photo-preview"
+          src={preview || existing}
+          alt="Product photo preview"
+        />
+      )}
+      <label className="field compact-field">
+        <span>Product photo</span>
+        <input
+          name="photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(event) => {
+            setError('');
+            const selected = event.target.files?.[0];
+            if (!selected) {
+              setPreview('');
+              return;
+            }
+            try {
+              validateProductImage(selected);
+              setPreview(URL.createObjectURL(selected));
+            } catch (cause) {
+              setPreview('');
+              event.target.value = '';
+              setError(messageOf(cause));
+            }
+          }}
+        />
+        <small>JPG, PNG or WebP · up to 2 MB. Choose a photo, then save the product.</small>
+      </label>
+      {path && (
+        <label className="check-field">
+          <input name="remove_photo" type="checkbox" />
+          <span>Remove current photo</span>
+        </label>
+      )}
+      {error && (
+        <p className="notice notice-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function ProductManager({
   data,
   run,
@@ -838,6 +902,7 @@ function ProductManager({
   busy: boolean;
 }) {
   const [productId, setProductId] = useState('');
+  const [photoRevision, setPhotoRevision] = useState(0);
   const product = data.products.find((item) => item.id === productId);
   return (
     <Card>
@@ -869,14 +934,32 @@ function ProductManager({
             name: String(values.get('name')).trim(),
             description: String(values.get('description')).trim(),
             category_id: String(values.get('category_id') || '') || null,
-            image_path: String(values.get('image_path') || '') || null,
+            image_path: values.get('remove_photo') === 'on' ? null : (product?.image_path ?? null),
             active: values.get('active') === 'on',
           };
           void run(
-            () => configureBusiness('product', payload),
+            async () => {
+              const file = values.get('photo');
+              let uploaded: string | null = null;
+              try {
+                if (file instanceof File && file.size) uploaded = await uploadProductImage(file);
+                await configureBusiness('product', {
+                  ...payload,
+                  image_path: uploaded ?? payload.image_path,
+                });
+              } catch (cause) {
+                if (uploaded) await removeUnusedProductImage(uploaded);
+                throw cause;
+              }
+            },
             product ? 'Product updated.' : 'Product created.',
           ).then((saved) => {
-            if (saved && !product) form.reset();
+            if (saved) {
+              if (!product) form.reset();
+              const input = form.elements.namedItem('photo') as HTMLInputElement | null;
+              if (input) input.value = '';
+              setPhotoRevision((value) => value + 1);
+            }
           });
         }}
       >
@@ -905,15 +988,10 @@ function ProductManager({
             ))}
           </select>
         </label>
-        <label className="field compact-field">
-          <span>Photo path (optional)</span>
-          <input
-            name="image_path"
-            defaultValue={product?.image_path ?? ''}
-            maxLength={500}
-            placeholder="Path in freshclub-products bucket"
-          />
-        </label>
+        <ProductPhotoField
+          key={`${product?.id ?? 'new'}:${photoRevision}`}
+          path={product?.image_path ?? null}
+        />
         <label className="check-field">
           <input name="active" type="checkbox" defaultChecked={product?.active ?? true} />
           <span>Available in the shop</span>
@@ -1120,7 +1198,7 @@ function RoundProductsManager({
   busy: boolean;
 }) {
   const [roundId, setRoundId] = useState(
-    data.rounds.find((round) => round.active)?.id ?? data.rounds[0]?.id ?? '',
+    data.rounds.filter((round) => round.active && round.delivery_date >= dateInKolkata(new Date())).sort((a, b) => a.delivery_date.localeCompare(b.delivery_date))[0]?.id ?? data.rounds[0]?.id ?? '',
   );
   const [variantId, setVariantId] = useState('');
   const [mode, setMode] = useState<'preorder' | 'available_stock'>('preorder');
@@ -1461,7 +1539,7 @@ function WeeklySalesPage({
               </div>
             ))}
             {!data.rounds.length && (
-              <p className="muted">Create a session to begin accepting Saturday orders.</p>
+              <p className="muted">Create a session to begin accepting weekend orders.</p>
             )}
           </div>
         </Card>
@@ -2049,6 +2127,7 @@ function AdminWorkspace({ session, role }: { session: Session; role: 'owner' | '
       await action();
       await queryClientForAdmin.invalidateQueries({ queryKey: ['admin-workspace'] });
       await queryClientForAdmin.invalidateQueries({ queryKey: ['admin-order'] });
+      await queryClientForAdmin.invalidateQueries({ queryKey: ['catalogue'] });
       await queryClientForAdmin.invalidateQueries({ queryKey: ['inventory-shortages'] });
       setNotice(successMessage);
       return true;

@@ -1,3 +1,4 @@
+import { validateProductImage, productImageExtension } from '../lib/product-images';
 import { supabase } from '../lib/supabase';
 import type { Json, Tables } from '../types/database.generated';
 
@@ -239,4 +240,18 @@ export async function recordExpense(input: {
   });
   if (error) throw error;
   return data;
+}
+
+export async function uploadProductImage(file: File) {
+  validateProductImage(file);
+  const path = `products/${crypto.randomUUID()}.${productImageExtension(file.type)}`;
+  const { error } = await client()
+    .storage.from('freshclub-products')
+    .upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+  if (error) throw error;
+  return path;
+}
+export async function removeUnusedProductImage(path: string) {
+  const { error } = await client().storage.from('freshclub-products').remove([path]);
+  if (error) console.error('Unable to remove unused product photo.', error.message);
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { z } from 'zod';
+import { validQuantity } from '../../../shared/quantity';
 import { CartContext, type CartContextValue, type CartLine } from './cart-context';
 
 const lineSchema = z.object({
@@ -36,7 +37,16 @@ function readCart() {
     const stored = sessionStorage.getItem(storageKey);
     if (!stored) return [];
     const parsed = cartSchema.safeParse(JSON.parse(stored));
-    if (parsed.success) return parsed.data;
+    if (parsed.success)
+      return parsed.data.map((line) => ({
+        ...line,
+        product:
+          line.product.pricing_mode === 'actual_weight' &&
+          line.product.min_quantity === 250 &&
+          line.product.quantity_step === 250
+            ? { ...line.product, min_quantity: 1, quantity_step: 1 }
+            : line.product,
+      }));
     console.error('Saved FreshClub cart did not match the current catalogue format.');
     return [];
   } catch (error) {
@@ -70,28 +80,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       count: items.length,
       estimatedTotal: items.reduce((total, line) => total + lineTotal(line), 0),
-      add(product) {
+      add(product, quantity = product.min_quantity) {
+        if (!validQuantity(quantity, product)) throw new Error('Invalid quantity.');
+        const existingLine = items.find((line) => line.product.id === product.id);
+        if (existingLine && !validQuantity(existingLine.quantity + quantity, product))
+          throw new Error('Quantity is too large.');
+        if (
+          items.length &&
+          items[0].product.round_id !== product.round_id &&
+          !window.confirm(
+            'Start a basket for this delivery day? This replaces your current basket.',
+          )
+        )
+          return false;
         setItems((current) => {
-          if (current.length && current[0].product.round_id !== product.round_id) {
-            if (
-              !window.confirm(
-                'Start a basket for this delivery day? This replaces your current basket.',
-              )
-            )
-              return current;
-            return [{ product, quantity: product.min_quantity }];
-          }
+          if (current.length && current[0].product.round_id !== product.round_id)
+            return [{ product, quantity }];
           const existing = current.find((line) => line.product.id === product.id);
-          if (!existing) return [...current, { product, quantity: product.min_quantity }];
+          if (existing && !validQuantity(existing.quantity + quantity, product)) return current;
+          if (!existing) return [...current, { product, quantity }];
           return current.map((line) =>
             line.product.id === product.id
-              ? { ...line, product, quantity: line.quantity + product.quantity_step }
+              ? { ...line, product, quantity: line.quantity + quantity }
               : line,
           );
         });
+        return true;
       },
       change(productId, quantity) {
-        update(productId, (line) => Math.max(line.product.min_quantity, quantity));
+        const line = items.find((item) => item.product.id === productId);
+        if (!line || !validQuantity(quantity, line.product)) throw new Error('Invalid quantity.');
+        update(productId, () => quantity);
       },
       remove(productId) {
         update(productId, () => 0);

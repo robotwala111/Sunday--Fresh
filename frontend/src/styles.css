@@ -2443,3 +2443,54 @@ td small {
   color: #20392c;
   font: inherit;
 }
+
+.custom-quantity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.custom-quantity input {
+  width: 82px;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid #d4ddd5;
+  border-radius: 7px;
+  background: white;
+  color: #20392c;
+  font: inherit;
+}
+.custom-quantity select {
+  min-height: 42px;
+  max-width: 65px;
+  border: 1px solid #d4ddd5;
+  border-radius: 7px;
+  background: white;
+  font: inherit;
+}
+.quantity-message {
+  flex-basis: 100%;
+  color: #20523e;
+  font-size: 0.75rem;
+}
+.product-card-bottom {
+  flex-wrap: wrap;
+}
+.product-card-bottom > .custom-quantity {
+  flex-basis: 100%;
+}
+.product-photo-preview {
+  width: 160px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 600px) {
+  .cart-line > .custom-quantity {
+    grid-column: 2 / -1;
+  }
+  .custom-quantity input {
+    width: 70px;
+  }
+}

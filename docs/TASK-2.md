@@ -30,3 +30,13 @@ fetches customer data. The legacy Blob backend and its records remain intact.
 Deploy with `vercel --prod --yes`; build settings and SPA routes are in vercel.json.
 Apply versioned migrations with Supabase CLI before deploying a frontend that needs them.
 Environment files, import snapshots, generated build output and credentials are Git-ignored.
+
+## Custom quantities and photos
+
+Customers can enter custom grams or decimal kilograms (to the nearest gram) and whole
+piece/pack quantities on product cards or update them in the basket. Configured minimums
+and increments are enforced. Migration 010 changes the initial 250 g increments to 1 g.
+
+Owners upload JPG, PNG or WebP photos up to 2 MB under Products & categories. Preview the
+photo and save the product to publish it. Existing photos can be replaced or removed.
+Uploads use the existing public product-image bucket and owner-only write policies.

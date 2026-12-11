@@ -19,8 +19,6 @@ export function Layout() {
             <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/">
               Shop
             </Link>
-            <Link to="/track">Track order</Link>
-            <Link to="/admin">Staff</Link>
             <Link
               className="nav-cart"
               to="/cart"
