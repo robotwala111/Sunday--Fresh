@@ -130,7 +130,9 @@ function AdminHeader({
 }
 
 function Overview({ data }: { data: Workspace }) {
-  const activeRound = data.rounds.filter((round) => round.active && round.delivery_date >= dateInKolkata(new Date())).sort((a, b) => a.delivery_date.localeCompare(b.delivery_date))[0];
+  const activeRound = data.rounds
+    .filter((round) => round.active && round.delivery_date >= dateInKolkata(new Date()))
+    .sort((a, b) => a.delivery_date.localeCompare(b.delivery_date))[0];
   const orders = activeRound
     ? data.orders.filter((order) => order.round_id === activeRound.id)
     : [];
@@ -1198,7 +1200,11 @@ function RoundProductsManager({
   busy: boolean;
 }) {
   const [roundId, setRoundId] = useState(
-    data.rounds.filter((round) => round.active && round.delivery_date >= dateInKolkata(new Date())).sort((a, b) => a.delivery_date.localeCompare(b.delivery_date))[0]?.id ?? data.rounds[0]?.id ?? '',
+    data.rounds
+      .filter((round) => round.active && round.delivery_date >= dateInKolkata(new Date()))
+      .sort((a, b) => a.delivery_date.localeCompare(b.delivery_date))[0]?.id ??
+      data.rounds[0]?.id ??
+      '',
   );
   const [variantId, setVariantId] = useState('');
   const [mode, setMode] = useState<'preorder' | 'available_stock'>('preorder');

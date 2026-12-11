@@ -84,6 +84,11 @@ async function main() {
     user = created.data.user;
   }
   stage = 'owner password validation';
+  if (process.argv.includes('--reset-password')) {
+    stage = 'requested owner password reset';
+    const updated = await admin.auth.admin.updateUserById(user.id, { password });
+    if (updated.error) throw new Error('Owner password reset failed');
+  }
   const ownerClient = createClient(url, publicKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
