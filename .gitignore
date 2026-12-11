@@ -1,3 +1,15 @@
 .vercel
 .env*
 node_modules/
+
+# FreshClub development artifacts and private imports
+dist/
+coverage/
+local-backups/
+supabase/.temp/
+supabase/.branches/
+.wrangler/
+!frontend/.env.example
+!supabase/functions/.env.example
+!supabase/.env.owner.example
+!.env.example

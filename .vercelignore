@@ -5,3 +5,9 @@ SETUP.md
 node_modules
 
 .env*
+
+local-backups
+supabase
+scripts
+docs
+.github

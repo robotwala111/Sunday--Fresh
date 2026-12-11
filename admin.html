@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#174c32"><title>Sunday Fresh · Admin</title><link rel="stylesheet" href="admin.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#174c32"><title>Fresh Club · Admin</title><link rel="stylesheet" href="admin.css"></head>
 <body>
   <section id="unlock" class="unlock-screen">
     <form id="unlock-form" class="unlock-card">
-      <a class="wordmark" href="/">✳ Sunday Fresh</a><p class="eyebrow">OWNER WORKSPACE</p><h1>Everything for<br>your next delivery.</h1><p class="muted">Manage your vegetables, stock and customer orders in one place.</p>
+      <a class="wordmark" href="/">✳ Fresh Club</a><p class="eyebrow">OWNER WORKSPACE</p><h1>Everything for<br>your next delivery.</h1><p class="muted">Manage your vegetables, stock and customer orders in one place.</p>
       <label for="owner-code">Private edit code</label><input id="owner-code" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="100" placeholder="Enter your code">
       <button class="button primary" type="submit">Open dashboard <span>→</span></button><p id="unlock-status" class="status" role="status"></p><a class="quiet-link" href="/">← Customer storefront</a>
     </form><div class="unlock-art" aria-hidden="true"><span>🌿</span><p>A little planning.<br>A fresher Sunday.</p></div>
   </section>
   <div id="workspace" class="workspace" hidden>
-    <aside class="sidebar"><a class="wordmark" href="/">✳ Sunday Fresh</a><button id="mobile-lock" class="button secondary mobile-only" type="button">Lock</button><span class="workspace-label">OWNER WORKSPACE</span>
+    <aside class="sidebar"><a class="wordmark" href="/">✳ Fresh Club</a><button id="mobile-lock" class="button secondary mobile-only" type="button">Lock</button><span class="workspace-label">OWNER WORKSPACE</span>
       <nav aria-label="Admin navigation"><button class="nav-item active" data-tab="inventory" type="button">▦ <span>Stock</span></button><button class="nav-item" data-tab="orders" type="button">☷ <span>Orders</span><b id="nav-order-count">0</b></button><button class="nav-item" data-tab="settings" type="button">⚙ <span>Settings</span></button></nav>
       <div class="sidebar-bottom"><a href="/" target="_blank" rel="noopener">View storefront ↗</a><button id="lock-admin" type="button">Lock dashboard</button><small>Fresh every Sunday.<br>Thoughtfully managed.</small></div>
     </aside>
     <main class="admin-main">
-      <header class="topbar"><div><span class="eyebrow">SUNDAY FRESH / OVERVIEW</span><p id="delivery-label">This week’s delivery</p></div><div class="topbar-actions"><span id="orders-open" class="pill">Orders open</span><button id="refresh-admin" class="button secondary" type="button">↻ Refresh</button></div></header>
+      <header class="topbar"><div><span class="eyebrow">FRESH CLUB / OVERVIEW</span><p id="delivery-label">This week’s delivery</p></div><div class="topbar-actions"><span id="orders-open" class="pill">Orders open</span><button id="refresh-admin" class="button secondary" type="button">↻ Refresh</button></div></header>
       <div class="page-heading"><div><h1 id="page-title">Stock &amp; catalog</h1><p id="page-description">Know what’s booked, what’s left, and what to buy.</p></div><button id="add-product" class="button primary" type="button">＋ Add vegetable</button></div>
       <div class="metrics" aria-label="Weekly overview"><article><span>Orders this week</span><strong id="metric-orders">0</strong><small>Excludes cancelled orders</small></article><article><span>Pending delivery</span><strong id="metric-pending">0</strong><small>Received, confirmed or packed</small></article><article><span>Delivered</span><strong id="metric-delivered">0</strong><small>Completed customer orders</small></article><article class="shortage-metric"><span>Vegetables to buy</span><strong id="metric-shortages">0</strong><small>Demand above available stock</small></article></div>
       <div class="live-status"><span id="admin-status" role="status">Loading your workspace…</span><small id="last-updated"></small></div>

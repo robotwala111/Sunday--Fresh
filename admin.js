@@ -154,7 +154,7 @@ function renderOrders() {
     const contact = element('a', '', 'Contact on WhatsApp ↗');
     const phone = (order.phone || '').replace(/\D/g, '');
     footer.append(select);
-    if (phone) { contact.href = `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(`Hello ${order.customer}, regarding your Sunday Fresh order ${order.reference}…`)}`; contact.target = '_blank'; contact.rel = 'noopener noreferrer'; footer.append(contact); }
+    if (phone) { contact.href = `https://wa.me/${phone.length === 10 ? '91' + phone : phone}?text=${encodeURIComponent(`Hello ${order.customer}, regarding your Fresh Club order ${order.reference}…`)}`; contact.target = '_blank'; contact.rel = 'noopener noreferrer'; footer.append(contact); }
     card.append(footer); list.append(card);
   }
 }
@@ -171,7 +171,7 @@ $('new-week').onclick = async () => {
 };
 $('copy-shortages').onclick = async () => {
   const products = data.inventory.filter(p => p.shortage > 0 || (p.stock == null && p.booked > 0));
-  const text = products.length ? 'Sunday Fresh — buying list\n' + products.map(p => `${p.name}: ${p.stock == null ? quantity(p.booked, p) + ' booked; stock not set' : quantity(p.shortage, p) + ' more needed'}`).join('\n') : 'All booked quantities are covered by current stock.';
+  const text = products.length ? 'Fresh Club — buying list\n' + products.map(p => `${p.name}: ${p.stock == null ? quantity(p.booked, p) + ' booked; stock not set' : quantity(p.shortage, p) + ' more needed'}`).join('\n') : 'All booked quantities are covered by current stock.';
   try { await navigator.clipboard.writeText(text); message('Buying list copied.'); } catch { message('Could not copy. Your buying quantities are in the Buy more column.', true); }
 };
 $('export-orders').onclick = () => {

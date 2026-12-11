@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#174c32">
   <meta name="description" content="Order farm-fresh vegetables for Sunday delivery in SJR Society.">
-  <title>Sunday Fresh | Farm-fresh vegetables, delivered</title>
+  <title>Fresh Club | A fresher kind of Sunday</title>
   <style>
     :root {
       color-scheme: light;
@@ -541,8 +541,10 @@
     .checkout-submit:disabled { opacity:.6; cursor:wait; transform:none; }
     @media(max-width:680px) { .hero { grid-template-columns:1fr; padding:28px 0; gap:18px; } .poster-frame { display:none; } .hero h1 br { display:none; } .hero-copy { text-align:left; } .hero-copy .eyebrow,.hero-actions { justify-content:flex-start; } .hero h1 { font-size:42px; margin:0; } .hero-copy > p { margin:12px 0 0; } .hero-actions { gap:12px; } .hero .delivery-note { font-size:11px; } .checkout-panel .checkout-submit { display:inline-flex; } .confirmation .primary-link { font-size:13px; } }
   </style>
+  <link rel="stylesheet" href="fresh-club.css">
 </head>
 <body>
+  <div class="announcement">A fresher Sunday starts here <span>·</span> Delivering to SJR Society</div>
   <header class="site-header">
     <nav class="nav" aria-label="Main navigation">
       <a class="brand" href="#top">
@@ -552,7 +554,7 @@
             <path d="M4.5 20c1.6-4.1 4.4-6.8 8.5-8.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </span>
-        <span>Sunday Fresh<small>Fresh every Sunday</small></span>
+        <span>Fresh Club<small>YOUR NEIGHBOURHOOD GREENGROCER</small></span>
       </a>
       <div class="hero-actions" style="margin:0;gap:12px"><a class="nav-order" href="#order">Build your basket</a></div>
     </nav>
@@ -561,29 +563,34 @@
   <main id="top" class="page">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Every Sunday · SJR Society</p>
-        <h1 id="hero-title">Fresh picks.<br> A happier week.</h1>
-        <p>Farm-fresh vegetables from local farmers, delivered to your doorstep. Choose your quantities, send your requirements, and leave the rest to us.</p>
+        <p class="eyebrow">Good food. A little closer to home.</p>
+        <h1 id="hero-title">Your weekly ritual.<br><em>Made fresh.</em></h1>
+        <p>A basket of seasonal goodness for the meals you love. Pick your vegetables, tell us how much, and get set for a fresher Sunday.</p>
         <div class="hero-actions">
           <a class="primary-link" href="#order">
-            Start your order
+            Shop this week’s picks
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </a>
-          <span class="delivery-note">Easy ordering · Doorstep delivery</span>
+          <span class="delivery-note">For the SJR Society community</span>
         </div>
       </div>
-      <div class="poster-frame">
-        <img src="sunday-fresh-poster.png" alt="Sunday Fresh: farm-fresh vegetables from local farmers, with doorstep delivery in SJR Society." width="768" height="1024">
+      <div class="market-art" role="img" aria-label="Illustrated basket of tomatoes, carrots, aubergine and leafy vegetables">
+        <div class="art-orbit"></div><span class="art-caption">THE SUNDAY EDIT / FRESH CLUB</span>
+        <div class="produce produce-leaf" aria-hidden="true">🥬</div><div class="produce produce-carrot" aria-hidden="true">🥕</div><div class="produce produce-aubergine" aria-hidden="true">🍆</div><div class="produce produce-tomato" aria-hidden="true">🍅</div>
+        <div class="market-crate" aria-hidden="true"><span>fresh club<span class="crate-star">✳</span></span><small>A LITTLE GOODNESS, EVERY WEEK.</small></div>
+        <div class="art-sticker">Fresh picks.<br><strong>Happy kitchens.</strong></div>
+        <span class="art-footnote">Your neighbourhood. Your weekly basket.</span>
       </div>
     </section>
 
+    <div class="club-benefits" aria-label="How Fresh Club works"><div><span>01</span><p><strong>Pick your favourites</strong><small>Vegetables for your everyday meals</small></p></div><div><span>02</span><p><strong>Make it your basket</strong><small>Choose the quantities you need</small></p></div><div><span>03</span><p><strong>Leave Sunday to us</strong><small>Doorstep delivery in SJR Society</small></p></div></div>
     <section id="order" class="order-section" aria-labelledby="order-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Simple, fresh, sorted</p>
-          <h2 id="order-title">Build your basket</h2>
+          <p class="eyebrow">The weekly selection</p>
+          <h2 id="order-title">Good things for your kitchen.</h2>
         </div>
         <p>Choose your vegetables and quantities. Submit your requirements once — we’ll take care of availability, pricing and delivery.</p>
       </div>
@@ -601,7 +608,7 @@
                 <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/>
                 <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
-              <input id="product-search" class="search-input" type="search" placeholder="Find a vegetable..." autocomplete="off" aria-label="Search vegetables">
+              <input id="product-search" class="search-input" type="search" placeholder="Search your weekly essentials…" autocomplete="off" aria-label="Search vegetables">
             </label>
             <div id="product-grid" class="product-grid"><p class="no-results">Loading this week’s fresh picks…</p></div><button id="retry-catalog" class="manager-button secondary" type="button" hidden>Retry loading vegetables</button>
           </section>
@@ -630,7 +637,7 @@
               <label for="order-notes">Other requirements <span>(optional)</span></label>
               <textarea id="order-notes" name="notes" maxlength="500" placeholder="Tell us what else you need, with quantities"></textarea>
             </div>
-            <p class="price-note">Your requirements go straight to Sunday Fresh. No payment now — we’ll confirm availability and the final total before delivery.</p>
+            <p class="price-note">Your requirements go straight to Fresh Club. No payment now — we’ll confirm availability and the final total before delivery.</p>
             <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
             <button class="checkout-submit" type="submit">
               Submit requirements
@@ -643,7 +650,7 @@
         </div>
       </form>
       <section id="order-confirmation" class="confirmation" tabindex="-1" hidden>
-        <span class="confirmation-check" aria-hidden="true">✓</span><p class="eyebrow">You’re on the list</p><h2>Requirements received.</h2><p>We’ve saved your request. Sunday Fresh will confirm availability and the final total with you.</p>
+        <span class="confirmation-check" aria-hidden="true">✓</span><p class="eyebrow">You’re on the list</p><h2>Requirements received.</h2><p>We’ve saved your request. Fresh Club will confirm availability and the final total with you.</p>
         <span id="receipt-reference" class="receipt-reference"></span><div id="receipt-items" class="receipt-items"></div><p id="receipt-total" class="delivery-note"></p>
         <div class="hero-actions"><a id="receipt-whatsapp" class="primary-link" target="_blank" rel="noopener noreferrer">Follow up on WhatsApp ↗</a><button id="new-order" class="manager-button secondary" type="button">Place another request</button></div><small>WhatsApp is optional. Your requirements are already recorded.</small>
       </section>
@@ -656,7 +663,7 @@
   </div>
 
   <footer class="site-footer">
-    <div class="page">Sunday Fresh · Fresh vegetables for the SJR Society community</div>
+    <div class="page"><strong>fresh club ✳</strong><span>A fresher kind of Sunday. Made for the SJR Society community.</span></div>
   </footer>
 
   <script src="storefront.js"></script>
