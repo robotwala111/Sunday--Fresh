@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { money } from '../../../shared/catalogue';
 import { getAdminWorkspace, saveSale, settleSale } from '../services/admin';
+import { productImageUrl } from '../lib/product-image-url';
 import { Button } from './ui/button';
 import type { Json } from '../types/database.generated';
 
@@ -287,6 +288,19 @@ export function Billing({ data, orderId, onNew, busy, run }: Props) {
                     onClick={() => add(v.id)}
                   >
                     <span className="pos-product-mark">{v.id in quantities ? '✓' : '+'}</span>
+                    {data.products.find((p) => p.id === v.product_id)?.image_path && (
+                      <img
+                        className="pos-product-photo"
+                        src={productImageUrl(
+                          data.products.find((p) => p.id === v.product_id)?.image_path,
+                        )}
+                        alt=""
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    )}
                     <strong>{name(v.id)}</strong>
                     <small>{v.name}</small>
                     <span className="pos-product-rate">

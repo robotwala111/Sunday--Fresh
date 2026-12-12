@@ -35,6 +35,9 @@ export function Layout() {
       <footer className="site-footer">
         <span>Fresh produce for SJR Parkway Homes.</span>
         <span>Saturday & Sunday doorstep delivery.</span>
+        <a href="/image-credits.html" target="_blank" rel="noreferrer">
+          Photo credits
+        </a>
       </footer>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { getAdminWorkspace, saveWeekendItem } from '../services/admin';
+import { productImageUrl } from '../lib/product-image-url';
 import { Button } from './ui/button';
 
 type Workspace = Awaited<ReturnType<typeof getAdminWorkspace>>;
@@ -224,6 +225,17 @@ function ItemRow({
       }}
     >
       <div className="simple-item-name">
+        {product.image_path && (
+          <img
+            className="catalogue-item-photo"
+            src={productImageUrl(product.image_path)}
+            alt=""
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+        )}
         <strong>{name}</strong>
         <small>
           {data.categories.find((c) => c.id === product.category_id)?.name || 'Groceries'} · per{' '}
