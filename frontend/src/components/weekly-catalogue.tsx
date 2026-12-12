@@ -361,11 +361,11 @@ function ItemEditor({
               ) : (
                 <select value={unit} onChange={(e) => setUnit(e.target.value)} required>
                   <option value="">Choose how this item is sold</option>
-                  <option value="kg">Per kg — weigh in grams</option>
-                  <option value="piece">Per piece — bottle gourd, corn</option>
-                  <option value="bundle">Per bundle — methi, spinach, curry leaves</option>
-                  <option value="portion">Fixed amount — ₹5 / ₹10 or custom</option>
-                  <option value="pack">Pack</option>
+                  <option value="bundle">Per bundle</option>
+                  <option value="kg">Per kg</option>
+                  <option value="piece">Per piece</option>
+                  <option value="portion">Fixed amount</option>
+                  <option value="pack">Per pack</option>
                 </select>
               )}
             </label>
