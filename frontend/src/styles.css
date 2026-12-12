@@ -2333,10 +2333,6 @@ td small {
     font-size: 0.71rem;
   }
 
-  .nav-links a:nth-child(2) {
-    display: none;
-  }
-
   .hero {
     min-height: 350px;
     padding: 28px 22px;
@@ -2493,4 +2489,14 @@ td small {
   .custom-quantity input {
     width: 70px;
   }
+}
+
+.tracking-backup {
+  margin: 20px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tracking-backup summary {
+  cursor: pointer;
+  font-weight: 600;
 }

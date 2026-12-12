@@ -40,3 +40,11 @@ and increments are enforced. Migration 010 changes the initial 250 g increments 
 Owners upload JPG, PNG or WebP photos up to 2 MB under Products & categories. Preview the
 photo and save the product to publish it. Existing photos can be replaced or removed.
 Uploads use the existing public product-image bucket and owner-only write policies.
+
+## Weekend calendar and tracking
+
+The catalogue maintains the next four weeks of Saturday and Sunday deliveries automatically.
+Existing staff closures and availability settings are preserved. Customers can open Track order
+from navigation or confirmation without signing in. Private tracking details are saved on the
+device and can be copied from confirmation for use on another device. Tracking remains
+available after ordering closes and after delivery.

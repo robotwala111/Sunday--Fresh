@@ -154,7 +154,7 @@ export function savePendingCheckout(attempt: CheckoutAttempt) {
 export function getSavedOrders(): GuestOrderAccess[] {
   let stored: string | null;
   try {
-    stored = sessionStorage.getItem(savedOrdersKey);
+    stored = localStorage.getItem(savedOrdersKey) ?? sessionStorage.getItem(savedOrdersKey);
   } catch (error) {
     console.error('Unable to access saved guest orders.', error);
     return [];
@@ -166,14 +166,14 @@ export function getSavedOrders(): GuestOrderAccess[] {
   } catch (error) {
     console.error('Saved guest orders could not be read.', error);
     try {
-      sessionStorage.removeItem(savedOrdersKey);
+      localStorage.removeItem(savedOrdersKey);
     } catch (storageError) {
       console.error('Unable to clear malformed saved guest orders.', storageError);
     }
     return [];
   }
   if (!Array.isArray(parsed)) {
-    sessionStorage.removeItem(savedOrdersKey);
+    localStorage.removeItem(savedOrdersKey);
     return [];
   }
   return parsed.filter(
@@ -188,7 +188,7 @@ export function getSavedOrders(): GuestOrderAccess[] {
 export function saveGuestOrder(order: GuestOrderAccess) {
   const saved = getSavedOrders().filter((entry) => entry.orderId !== order.orderId);
   try {
-    sessionStorage.setItem(savedOrdersKey, JSON.stringify([order, ...saved].slice(0, 10)));
+    localStorage.setItem(savedOrdersKey, JSON.stringify([order, ...saved].slice(0, 10)));
     sessionStorage.removeItem(pendingCheckoutKey);
   } catch (error) {
     console.error('Unable to persist guest order access.', error);

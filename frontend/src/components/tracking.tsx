@@ -59,6 +59,7 @@ export function TrackingPage() {
     queryFn: () => guestOperation('track', access!.token, { order_id: access!.orderId }),
     enabled: validAccess,
     staleTime: 0,
+    refetchInterval: 60_000,
     gcTime: 0,
   });
   const cancelOrder = useMutation({
@@ -142,7 +143,7 @@ export function TrackingPage() {
           </Button>
           {savedOrders.length > 0 && (
             <div className="saved-order-list">
-              <p className="eyebrow">Saved in this browser session</p>
+              <p className="eyebrow">Saved on this device</p>
               {savedOrders.map((order) => (
                 <button
                   type="button"

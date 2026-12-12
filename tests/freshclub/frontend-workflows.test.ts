@@ -14,6 +14,11 @@ afterEach(() => {
 
 test('checkout retries keep the same capability and idempotency key without storing customer details', async () => {
   const values = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+    removeItem: (key: string) => values.delete(key),
+  });
   vi.stubGlobal('sessionStorage', {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
@@ -59,4 +64,23 @@ test('checkout retries keep the same capability and idempotency key without stor
   });
   expect(getSavedOrders()).toHaveLength(1);
   expect(values.has('freshclub.pending-checkout')).toBe(false);
+});
+
+test('saved tracking survives a closed session and retains existing session orders', () => {
+  const persistent = new Map<string, string>();
+  const session = new Map<string, string>();
+  const storage = (values: Map<string, string>) => ({
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+    removeItem: (key: string) => values.delete(key),
+  });
+  vi.stubGlobal('localStorage', storage(persistent));
+  vi.stubGlobal('sessionStorage', storage(session));
+  const oldOrder = { orderId: '10000000-0000-4000-8000-000000000001', token: 'a'.repeat(64) };
+  const newOrder = { orderId: '10000000-0000-4000-8000-000000000002', token: 'b'.repeat(64) };
+  session.set('freshclub.guest-orders', JSON.stringify([oldOrder]));
+  expect(getSavedOrders()).toEqual([oldOrder]);
+  saveGuestOrder(newOrder);
+  session.clear();
+  expect(getSavedOrders()).toEqual([newOrder, oldOrder]);
 });

@@ -37,7 +37,7 @@ beforeEach(async () => {
       id: string;
     }>(`insert into public.fc_delivery_rounds(delivery_date,opens_at,cutoff_at,cancellation_cutoff_at,delivery_starts_at,active)
     select d,now()-interval '1 day',now()+interval '1 day',now()+interval '1 day',d::timestamp at time zone 'Asia/Kolkata',true
-    from (select ((now() at time zone 'Asia/Kolkata')::date + (13-extract(dow from now() at time zone 'Asia/Kolkata')::integer)) d) x returning id`)
+    from (select ((now() at time zone 'Asia/Kolkata')::date + (13-extract(dow from now() at time zone 'Asia/Kolkata')::integer)) d) x on conflict(delivery_date) do update set opens_at=excluded.opens_at,cutoff_at=excluded.cutoff_at,cancellation_cutoff_at=excluded.cancellation_cutoff_at,delivery_starts_at=excluded.delivery_starts_at,active=true returning id`)
   )[0].id;
 });
 afterEach(async () => {
@@ -167,10 +167,11 @@ test('service area, weekend constraint, ordering cutoff, required quantities and
   ]);
   await expect(checkout(request(rp))).rejects.toThrow('cutoff');
   await role('anon');
-  const cat = await rpc<{ rounds: { accepting_orders: boolean }[]; products: unknown[] }>(
-    'fc_catalogue',
-  );
-  expect(cat.rounds[0].accepting_orders).toBe(false);
+  const cat = await rpc<{
+    rounds: { id: string; accepting_orders: boolean }[];
+    products: unknown[];
+  }>('fc_catalogue');
+  expect(cat.rounds.find((item) => item.id === round)?.accepting_orders).toBe(false);
   expect(JSON.stringify(cat)).not.toContain('on_hand');
 });
 test('available-stock submissions cannot oversell, including concurrent requests', async () => {
@@ -465,7 +466,7 @@ test('both weekend days are available without public prices and Sunday orders ca
   const sunday = (
     await sql<{ id: string }>(
       `insert into fc_delivery_rounds(delivery_date,opens_at,cutoff_at,cancellation_cutoff_at,delivery_starts_at,active)
-    select delivery_date+1,opens_at,cutoff_at,cancellation_cutoff_at,delivery_starts_at+interval '1 day',true from fc_delivery_rounds where id=$1 returning id`,
+    select delivery_date+1,opens_at,cutoff_at,cancellation_cutoff_at,delivery_starts_at+interval '1 day',true from fc_delivery_rounds where id=$1 on conflict(delivery_date) do update set opens_at=excluded.opens_at,cutoff_at=excluded.cutoff_at,cancellation_cutoff_at=excluded.cancellation_cutoff_at,active=true returning id`,
       [round],
     )
   )[0].id;
@@ -480,7 +481,7 @@ test('both weekend days are available without public prices and Sunday orders ca
     rounds: { id: string }[];
     products: { price_paise: number | null }[];
   }>('fc_catalogue');
-  expect(catalogue.rounds.map((item) => item.id)).toEqual([round, sunday]);
+  expect(catalogue.rounds.map((item) => item.id)).toEqual(expect.arrayContaining([round, sunday]));
   expect(catalogue.products.every((item) => item.price_paise === null)).toBe(true);
   await expect(rpc('fc_bill_order', [sunday, {}, {}])).rejects.toThrow();
   const order = await checkout({ ...request(sundayProduct, 500), round_id: sunday });

@@ -394,7 +394,11 @@ export function CheckoutPage() {
         token: attempt.current.token,
         reference: receipt.reference,
       };
-      saveGuestOrder(access);
+      try {
+        saveGuestOrder(access);
+      } catch {
+        // Confirmation still provides tracking details if browser storage fails.
+      }
       cart.clear();
       navigate('/order-confirmation', { state: { receipt, access, preference } });
     } catch (cause) {
@@ -584,6 +588,23 @@ export function ConfirmationPage() {
       <p className="small-note">
         Payment is not collected now. Your final amount is confirmed after packing.
       </p>
+      <Link className="button-link button-full" to="/track" state={{ access: state.access }}>
+        Track your order
+      </Link>
+      <details className="tracking-backup">
+        <summary>Save your private tracking details</summary>
+        <p className="small-note">
+          Keep these details to track from another device. Do not share your tracking code.
+        </p>
+        <label className="field">
+          <span>Order ID</span>
+          <input readOnly value={state.access.orderId} onFocus={(event) => event.target.select()} />
+        </label>
+        <label className="field">
+          <span>Tracking code</span>
+          <input readOnly value={state.access.token} onFocus={(event) => event.target.select()} />
+        </label>
+      </details>
       <Link className="button-link button-full" to="/">
         Continue shopping
       </Link>
