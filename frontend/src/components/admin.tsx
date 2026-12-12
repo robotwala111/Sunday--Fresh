@@ -1349,10 +1349,6 @@ function WeeklySalesPage({
   busy: boolean;
 }) {
   const [deliveryDate, setDeliveryDate] = useState(nextSaturday);
-  const [opensAt, setOpensAt] = useState(() => inputDateTime(addDays(nextSaturday(), -5), '09:00'));
-  const [cutoffAt, setCutoffAt] = useState(() =>
-    inputDateTime(addDays(nextSaturday(), -1), '19:00'),
-  );
   const [deliveryTime, setDeliveryTime] = useState('08:00');
   const [active, setActive] = useState(true);
   const [editing, setEditing] = useState('');
@@ -1376,8 +1372,6 @@ function WeeklySalesPage({
       })
         .format(new Date(iso))
         .replace(' ', 'T');
-    setOpensAt(localInput(value.opens_at));
-    setCutoffAt(localInput(value.cutoff_at));
     setDeliveryTime(localInput(value.delivery_starts_at).slice(11));
     setActive(value.active);
   }
@@ -1386,8 +1380,6 @@ function WeeklySalesPage({
     const next = nextSaturday();
     setEditing('');
     setDeliveryDate(next);
-    setOpensAt(inputDateTime(addDays(next, -5), '09:00'));
-    setCutoffAt(inputDateTime(addDays(next, -1), '19:00'));
     setDeliveryTime('08:00');
     setActive(true);
     setFormError('');
@@ -1398,8 +1390,8 @@ function WeeklySalesPage({
     setFormError('');
     try {
       const starts = kolkataDateTime(inputDateTime(deliveryDate, deliveryTime));
-      const opens = kolkataDateTime(opensAt);
-      const cutoff = kolkataDateTime(cutoffAt);
+      const opens = kolkataDateTime(inputDateTime(addDays(deliveryDate, -28), '00:00'));
+      const cutoff = starts;
       const cancelCutoff = new Date(
         new Date(starts).getTime() - data.businessSettings.cancellation_minutes_before * 60_000,
       ).toISOString();
@@ -1408,8 +1400,6 @@ function WeeklySalesPage({
         new Date(`${deliveryDate}T00:00:00Z`).getUTCDay() !== 0
       )
         throw new Error('Delivery days must be Saturday or Sunday.');
-      if (!(new Date(opens) < new Date(cutoff) && new Date(cutoff) <= new Date(starts)))
-        throw new Error('Ordering must open before cutoff, and cutoff must be before delivery.');
       const form = new FormData(event.currentTarget);
       const payload = {
         ...(round ? { id: round.id } : {}),
@@ -1456,24 +1446,9 @@ function WeeklySalesPage({
                 required
               />
             </label>
-            <label className="field">
-              <span>Ordering opens (IST)</span>
-              <input
-                type="datetime-local"
-                value={opensAt}
-                onChange={(event) => setOpensAt(event.target.value)}
-                required
-              />
-            </label>
-            <label className="field">
-              <span>Ordering cutoff (IST)</span>
-              <input
-                type="datetime-local"
-                value={cutoffAt}
-                onChange={(event) => setCutoffAt(event.target.value)}
-                required
-              />
-            </label>
+            <p className="small-note">
+              Orders are accepted anytime while this delivery day is active.
+            </p>
             <label className="field">
               <span>Delivery starts (IST)</span>
               <input
@@ -1527,14 +1502,7 @@ function WeeklySalesPage({
               <div className="round-list-row" key={item.id}>
                 <div>
                   <strong>{displayDate(item.delivery_date)}</strong>
-                  <small>
-                    Orders close{' '}
-                    {new Intl.DateTimeFormat('en-IN', {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                      timeZone: 'Asia/Kolkata',
-                    }).format(new Date(item.cutoff_at))}
-                  </small>
+                  <small>Orders accepted anytime</small>
                 </div>
                 <div>
                   <StatusPill value={item.active ? 'active' : 'inactive'} />

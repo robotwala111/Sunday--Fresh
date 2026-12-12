@@ -48,3 +48,5 @@ Existing staff closures and availability settings are preserved. Customers can o
 from navigation or confirmation without signing in. Private tracking details are saved on the
 device and can be copied from confirmation for use on another device. Tracking remains
 available after ordering closes and after delivery.
+
+Active current and future weekend delivery dates accept orders anytime, including on the delivery day. There is no ordering cutoff. Staff can deactivate a delivery day explicitly.

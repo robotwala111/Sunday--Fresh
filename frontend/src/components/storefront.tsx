@@ -353,8 +353,7 @@ export function CheckoutPage() {
     try {
       const data = new FormData(event.currentTarget);
       const catalogueRound = await getCatalogueForCheckout(cart.items[0].product.round_id);
-      if (!catalogueRound)
-        throw new Error('This delivery day’s order window is no longer available.');
+      if (!catalogueRound) throw new Error('This delivery day is no longer available.');
       const paymentNote = `Payment preference: ${preference === 'upi' ? 'UPI' : 'Cash'}`;
       const basePayload = {
         round_id: catalogueRound,

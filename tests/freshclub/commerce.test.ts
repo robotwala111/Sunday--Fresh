@@ -148,7 +148,7 @@ test('variable weight estimate, packed quantities, line rounding and invoice ide
   ).toEqual({ on_hand: 1475, reserved: 0 });
   expect(await rpc('fc_line_total', [1, 500, 1000]).catch(() => 'private')).toBe('private');
 });
-test('service area, weekend constraint, ordering cutoff, required quantities and category visibility', async () => {
+test('service area, weekend constraint, anytime ordering, required quantities and category visibility', async () => {
   const { rp } = await variant();
   await expect(checkout({ ...request(rp), service_area: 'Other society' })).rejects.toThrow(
     'Outside service area',
@@ -165,13 +165,13 @@ test('service area, weekend constraint, ordering cutoff, required quantities and
   await sql(`update fc_delivery_rounds set cutoff_at=now()-interval '1 second' where id=$1`, [
     round,
   ]);
-  await expect(checkout(request(rp))).rejects.toThrow('cutoff');
+  expect((await checkout(request(rp))).status).toBe('received');
   await role('anon');
   const cat = await rpc<{
     rounds: { id: string; accepting_orders: boolean }[];
     products: unknown[];
   }>('fc_catalogue');
-  expect(cat.rounds.find((item) => item.id === round)?.accepting_orders).toBe(false);
+  expect(cat.rounds.find((item) => item.id === round)?.accepting_orders).toBe(true);
   expect(JSON.stringify(cat)).not.toContain('on_hand');
 });
 test('available-stock submissions cannot oversell, including concurrent requests', async () => {
@@ -499,4 +499,27 @@ test('both weekend days are available without public prices and Sunday orders ca
     'different prices',
   );
   expect(rp).toBeTruthy();
+});
+
+test('ordering ignores opening and cutoff times while respecting inactive and past delivery days', async () => {
+  const { rp } = await variant();
+  await sql(
+    `update fc_delivery_rounds set opens_at=now()+interval '1 day', cutoff_at=now()+interval '2 days' where id=$1`,
+    [round],
+  );
+  expect((await checkout(request(rp))).status).toBe('received');
+  await role('anon');
+  const catalogue = await rpc<{ rounds: { id: string; accepting_orders: boolean }[] }>(
+    'fc_catalogue',
+  );
+  expect(catalogue.rounds.find((item) => item.id === round)?.accepting_orders).toBe(true);
+  await role('postgres');
+  await sql('update fc_delivery_rounds set active=false where id=$1', [round]);
+  await expect(checkout(request(rp))).rejects.toThrow('Invalid weekend delivery round');
+  await role('postgres');
+  await sql(
+    `update fc_delivery_rounds set active=true,delivery_date=delivery_date-28,opens_at=opens_at-interval '28 days',cutoff_at=cutoff_at-interval '28 days',cancellation_cutoff_at=cancellation_cutoff_at-interval '28 days',delivery_starts_at=delivery_starts_at-interval '28 days' where id=$1`,
+    [round],
+  );
+  await expect(checkout(request(rp))).rejects.toThrow('Invalid weekend delivery round');
 });
