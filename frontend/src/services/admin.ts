@@ -140,3 +140,8 @@ export async function settleSale(saleId: string, method: 'cash' | 'upi') {
   });
   if (error) throw error;
 }
+
+export async function saveWeekendItem(request: Json) {
+  const { error } = await client().rpc('fc_save_weekend_item', { p_request: request });
+  if (error) throw error;
+}

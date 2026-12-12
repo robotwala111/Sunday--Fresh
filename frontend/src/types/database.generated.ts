@@ -50,6 +50,7 @@ fc_record_payment: { Args: { p_invoice_id: string; p_key: string; p_method: stri
 fc_release_order: { Args: { p_order_id: string }; Returns: undefined };
 fc_require_staff: { Args: { p_owner?: boolean }; Returns: undefined };
 fc_save_sale: { Args: { p_request: Json }; Returns: Json };
+fc_save_weekend_item: { Args: { p_request: Json }; Returns: undefined };
 fc_set_order_status: { Args: { p_order_id: string; p_status: string }; Returns: Json };
 fc_set_sale_payment: { Args: { p_sale_id: string; p_method: string }; Returns: undefined };
 fc_shortages: { Args: Record<string, never>; Returns: Json };

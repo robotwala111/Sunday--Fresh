@@ -5,7 +5,7 @@ FreshClub serves SJR Parkway Homes on Saturdays and Sundays. Residents browse th
 Admin has three sections:
 
 - Orders: pending, delivered and cancelled orders, customer/flat search, delivery-day filters and consolidated procurement quantities. Open an order and choose Calculate & record sale to load its quantities into billing.
-- Weekly catalogue: products, categories, photos, default sale prices and per-delivery-day availability and sale prices. Weighted prices use the configured grams basis (normally 1000 g); count products use per-unit prices.
+- Weekly catalogue: select a weekend, add items with name, unit and price, change prices directly in the item list, and switch availability on or off. Each change updates Saturday and Sunday together. Prices for other weekends are preserved. Category is optional; no SKUs, variants or inventory forms are required. Weighted prices normally use ₹/kg; billing uses actual grams.
 - Billing & sales: use a preorder or start a walk-up sale, enter actual grams or units, and view rounded line amounts and the total immediately. Save as cash received, UPI received or payment pending. Sales history shows item details and payment totals by date. Pending sales can be marked paid later.
 
 Billing uses server-configured prices and integer paise calculations. It saves a sale record without generating an invoice or requiring inventory receipts. Billing a preorder completes it and releases its procurement reservation. Retries cannot duplicate a saved sale. Existing historical records remain intact.
