@@ -1,52 +1,15 @@
-# FreshClub operations
+# FreshClub community market
 
-FreshClub uses the existing Supabase authentication and commerce backend, deployed at
-https://sunday-fresh.vercel.app through the existing Vercel project.
+FreshClub serves SJR Parkway Homes on Saturdays and Sundays. Residents browse the weekly catalogue, choose quantities and a delivery day, and submit their name, mobile and flat number. Product prices and totals are not displayed. Orders are accepted anytime for active current and future weekend delivery dates. There is no customer order tracking.
 
-Customers choose a Saturday or Sunday delivery day, browse categories, choose quantities
-and check out as guests with name, mobile and flat number. Prices and estimates are hidden.
-A basket belongs to one delivery date; switching dates asks before replacing its contents.
+Admin has three sections:
 
-Staff can manage products, categories and delivery availability. Orders can be filtered by
-delivery day, customer, mobile and flat number. Procurement totals exclude delivered and
-cancelled orders. Receive purchased stock in Inventory, then enter actual prices and delivered
-quantities in Orders to finalise a bill. Record cash or UPI payments and mark the order delivered.
-UPI payments require a reference, and payment retries are protected against duplicate receipts.
+- Orders: pending, delivered and cancelled orders, customer/flat search, delivery-day filters and consolidated procurement quantities. Open an order and choose Calculate & record sale to load its quantities into billing.
+- Weekly catalogue: products, categories, photos, default sale prices and per-delivery-day availability and sale prices. Weighted prices use the configured grams basis (normally 1000 g); count products use per-unit prices.
+- Billing & sales: use a preorder or start a walk-up sale, enter actual grams or units, and view rounded line amounts and the total immediately. Save as cash received, UPI received or payment pending. Sales history shows item details and payment totals by date. Pending sales can be marked paid later.
 
-Manage future weekends under Delivery days, and list products under Products & categories.
-All times use India Standard Time. The launch catalogue importer copies only the existing
-public product list and prepares the coming weekend; it retains existing records and never
-fetches customer data. The legacy Blob backend and its records remain intact.
+Billing uses server-configured prices and integer paise calculations. It saves a sale record without generating an invoice or requiring inventory receipts. Billing a preorder completes it and releases its procurement reservation. Retries cannot duplicate a saved sale. Existing historical records remain intact.
 
-## Development and verification
+The next four weeks of weekend dates are maintained automatically. Admin login uses existing Supabase authentication; sales and customer information are staff-only.
 
-- `npm run dev`: local frontend
-- `npm test`: legacy and FreshClub SQL/API tests
-- `npm run typecheck`, `npm run lint`, `npm run format:check`
-- `npm run check:edge`, `npm run build`
-- `npm run test:postgres`: optional PostgreSQL concurrency suite, requires Docker
-- `npm run backend:verify`: hosted endpoint security checks, creates no customer orders
-
-Deploy with `vercel --prod --yes`; build settings and SPA routes are in vercel.json.
-Apply versioned migrations with Supabase CLI before deploying a frontend that needs them.
-Environment files, import snapshots, generated build output and credentials are Git-ignored.
-
-## Custom quantities and photos
-
-Customers can enter custom grams or decimal kilograms (to the nearest gram) and whole
-piece/pack quantities on product cards or update them in the basket. Configured minimums
-and increments are enforced. Migration 010 changes the initial 250 g increments to 1 g.
-
-Owners upload JPG, PNG or WebP photos up to 2 MB under Products & categories. Preview the
-photo and save the product to publish it. Existing photos can be replaced or removed.
-Uploads use the existing public product-image bucket and owner-only write policies.
-
-## Weekend calendar and tracking
-
-The catalogue maintains the next four weeks of Saturday and Sunday deliveries automatically.
-Existing staff closures and availability settings are preserved. Customers can open Track order
-from navigation or confirmation without signing in. Private tracking details are saved on the
-device and can be copied from confirmation for use on another device. Tracking remains
-available after ordering closes and after delivery.
-
-Active current and future weekend delivery dates accept orders anytime, including on the delivery day. There is no ordering cutoff. Staff can deactivate a delivery day explicitly.
+Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run check:edge` and `npm run build`. Apply versioned Supabase migrations before deployment; deploy with `npx vercel --prod --yes`.

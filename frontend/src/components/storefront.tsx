@@ -464,7 +464,7 @@ export function CheckoutPage() {
             <fieldset className="field-set">
               <legend>Payment preference</legend>
               <p className="small-note">
-                No charge is taken online. Your final amount is confirmed after packing.
+                No charge is taken online. Your final amount is calculated when we weigh your items.
               </p>
               <div className="payment-choices">
                 <label className={`choice-card ${preference === 'upi' ? 'choice-selected' : ''}`}>
@@ -476,7 +476,7 @@ export function CheckoutPage() {
                   />
                   <span>
                     <strong>UPI</strong>
-                    <small>Pay after your packed invoice is ready</small>
+                    <small>Pay when we weigh your items</small>
                   </span>
                 </label>
                 <label className={`choice-card ${preference === 'cash' ? 'choice-selected' : ''}`}>
@@ -585,25 +585,8 @@ export function ConfirmationPage() {
         <strong>{preference === 'upi' ? 'UPI' : 'Cash'}</strong>
       </div>
       <p className="small-note">
-        Payment is not collected now. Your final amount is confirmed after packing.
+        Payment is not collected now. Your final amount is calculated when we weigh your items.
       </p>
-      <Link className="button-link button-full" to="/track" state={{ access: state.access }}>
-        Track your order
-      </Link>
-      <details className="tracking-backup">
-        <summary>Save your private tracking details</summary>
-        <p className="small-note">
-          Keep these details to track from another device. Do not share your tracking code.
-        </p>
-        <label className="field">
-          <span>Order ID</span>
-          <input readOnly value={state.access.orderId} onFocus={(event) => event.target.select()} />
-        </label>
-        <label className="field">
-          <span>Tracking code</span>
-          <input readOnly value={state.access.token} onFocus={(event) => event.target.select()} />
-        </label>
-      </details>
       <Link className="button-link button-full" to="/">
         Continue shopping
       </Link>

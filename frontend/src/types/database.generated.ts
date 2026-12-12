@@ -24,6 +24,7 @@ fc_purchase_items: { Row: { id: string; purchase_id: string; variant_id: string;
 fc_purchases: { Row: { id: string; supplier: string; reference: string | null; total_paise: number; received_at: string; created_at: string; updated_at: string }; Insert: { id?: string; supplier: string; reference?: string | null; total_paise: number; received_at?: string; created_at?: string; updated_at?: string }; Update: { id?: string; supplier?: string; reference?: string | null; total_paise?: number; received_at?: string; created_at?: string; updated_at?: string }; Relationships: [] };
 fc_rate_limits: { Row: { key_hash: string; action: string; window_start: string; count: number }; Insert: { key_hash: string; action: string; window_start: string; count: number }; Update: { key_hash?: string; action?: string; window_start?: string; count?: number }; Relationships: [] };
 fc_round_products: { Row: { id: string; round_id: string; variant_id: string; price_paise: number; inventory_mode: string; listed: boolean; created_at: string; updated_at: string }; Insert: { id?: string; round_id: string; variant_id: string; price_paise: number; inventory_mode: string; listed?: boolean; created_at?: string; updated_at?: string }; Update: { id?: string; round_id?: string; variant_id?: string; price_paise?: number; inventory_mode?: string; listed?: boolean; created_at?: string; updated_at?: string }; Relationships: [{ foreignKeyName: "fc_round_products_round_id_fkey"; columns: ["round_id"]; isOneToOne: false; referencedRelation: "fc_delivery_rounds"; referencedColumns: ["id"] }, { foreignKeyName: "fc_round_products_variant_id_fkey"; columns: ["variant_id"]; isOneToOne: false; referencedRelation: "fc_product_variants"; referencedColumns: ["id"] }] };
+fc_sales: { Row: { id: string; request_key: string; request_hash: string; order_id: string | null; customer: string; flat: string; method: string; items: Json; total_paise: number; sold_at: string; staff_id: string }; Insert: { id?: string; request_key: string; request_hash: string; order_id?: string | null; customer?: string; flat?: string; method: string; items: Json; total_paise: number; sold_at?: string; staff_id: string }; Update: { id?: string; request_key?: string; request_hash?: string; order_id?: string | null; customer?: string; flat?: string; method?: string; items?: Json; total_paise?: number; sold_at?: string; staff_id?: string }; Relationships: [{ foreignKeyName: "fc_sales_order_id_fkey"; columns: ["order_id"]; isOneToOne: true; referencedRelation: "fc_orders"; referencedColumns: ["id"] }] };
 fc_staff_profiles: { Row: { user_id: string; role: string; active: boolean; created_at: string; updated_at: string }; Insert: { user_id: string; role: string; active?: boolean; created_at?: string; updated_at?: string }; Update: { user_id?: string; role?: string; active?: boolean; created_at?: string; updated_at?: string }; Relationships: [] };
 fc_units: { Row: { code: string; label: string; is_weight: boolean }; Insert: { code: string; label: string; is_weight?: boolean }; Update: { code?: string; label?: string; is_weight?: boolean }; Relationships: [] }
 }; Views: {fc_order_payment_summaries: { Row: { order_id: string | null; invoice_id: string | null; total_paise: number | null; paid_paise: number | null; balance_paise: number | null; payment_status: string | null }; Relationships: [] }}; Functions: {
@@ -31,8 +32,10 @@ fc_adjust_stock: { Args: { p_variant_id: string; p_delta: number; p_kind: string
 fc_admin_order: { Args: { p_order_id: string }; Returns: Json };
 fc_bill_order: { Args: { p_order_id: string; p_quantities: Json; p_prices: Json }; Returns: Json };
 fc_catalogue: { Args: Record<string, never>; Returns: Json };
+fc_catalogue_snapshot: { Args: Record<string, never>; Returns: Json };
 fc_configure: { Args: { p_entity: string; p_data: Json }; Returns: Json };
 fc_enforce_guest_rate: { Args: { p_ip_hash: string; p_token_hash: string; p_action: string }; Returns: undefined };
+fc_ensure_weekend_rounds: { Args: Record<string, never>; Returns: undefined };
 fc_finalise_invoice: { Args: { p_order_id: string; p_quantities: Json }; Returns: Json };
 fc_guest_order: { Args: { p_order_id: string; p_token: string; p_cancel?: boolean }; Returns: Json };
 fc_import_legacy: { Args: { p_plan: Json }; Returns: Json };
@@ -46,10 +49,11 @@ fc_record_expense: { Args: { p_category: string; p_description: string; p_amount
 fc_record_payment: { Args: { p_invoice_id: string; p_key: string; p_method: string; p_amount: number; p_reference?: string }; Returns: string };
 fc_release_order: { Args: { p_order_id: string }; Returns: undefined };
 fc_require_staff: { Args: { p_owner?: boolean }; Returns: undefined };
+fc_save_sale: { Args: { p_request: Json }; Returns: Json };
 fc_set_order_status: { Args: { p_order_id: string; p_status: string }; Returns: Json };
+fc_set_sale_payment: { Args: { p_sale_id: string; p_method: string }; Returns: undefined };
 fc_shortages: { Args: Record<string, never>; Returns: Json };
 fc_staff_role: { Args: Record<string, never>; Returns: string };
 fc_walk_in: { Args: { p_request: Json; p_token: string }; Returns: Json }
 }; Enums: Record<string, never>; CompositeTypes: Record<string, never> } };
-
 export type Tables<T extends keyof (Database["public"]["Tables"] & Database["public"]["Views"])> = (Database["public"]["Tables"] & Database["public"]["Views"])[T]["Row"];

@@ -5,7 +5,7 @@ FreshClub serves SJR Parkway Homes on Saturdays and Sundays.
 Customer site: https://sunday-fresh.vercel.app
 Admin sign-in: https://sunday-fresh.vercel.app/admin
 
-Customers browse categories, choose custom quantities and a delivery day, then check out with name, mobile and flat number. No product prices or estimated totals are displayed. The final bill uses actual delivered quantities and prices, with cash or UPI recorded by staff.
+Customers browse categories, choose custom quantities and a delivery day, then check out with name, mobile and flat number. No product prices or estimated totals are displayed. Staff configure sale prices and use Billing & sales for quick grams/unit calculations and cash, UPI or pending payment records. No invoices or customer tracking are needed.
 
 See [operations](docs/TASK-2.md) for catalogue management, procurement, inventory and billing, and [Supabase connection](docs/SUPABASE-CONNECTION.md) for backend setup.
 

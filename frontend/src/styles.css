@@ -2500,3 +2500,41 @@ td small {
   cursor: pointer;
   font-weight: 600;
 }
+
+.billing-products {
+  max-height: 520px;
+  overflow: auto;
+}
+.billing-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px 90px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e3e8df;
+}
+.billing-row small,
+.sale-record small {
+  display: block;
+  color: #647467;
+}
+.billing-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 0;
+  font-size: 1.4rem;
+}
+.sale-toggle {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .billing-row {
+    grid-template-columns: minmax(0, 1fr) 78px 70px;
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+}

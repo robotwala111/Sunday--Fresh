@@ -448,7 +448,7 @@ test('every application table has RLS and the payment view uses invoker security
   const tables = await sql<{ relname: string; relrowsecurity: boolean }>(
     `select c.relname,c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname like 'fc_%'`,
   );
-  expect(tables.length).toBe(25);
+  expect(tables.length).toBe(26);
   expect(tables.every((t) => t.relrowsecurity)).toBe(true);
   const views = await sql<{ reloptions: string[] }>(
     `select reloptions from pg_class where oid='public.fc_order_payment_summaries'::regclass`,
