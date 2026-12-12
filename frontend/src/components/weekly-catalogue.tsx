@@ -43,6 +43,26 @@ function basis(v: Variant) {
         ? 'bundle'
         : v.unit_code;
 }
+function sellingUnit(v: Variant) {
+  return v.pricing_mode === 'actual_weight'
+    ? 'kg'
+    : v.unit_code === 'bunch'
+      ? 'bundle'
+      : v.unit_code;
+}
+function SellingOptions() {
+  return (
+    <>
+      <option value="">Choose selling type</option>
+      <option value="bundle">Per bundle</option>
+      <option value="kg">Per kg</option>
+      <option value="piece">Per piece</option>
+      <option value="portion">Fixed amount</option>
+      <option value="pack">Per pack</option>
+      <option value="egg">Per egg</option>
+    </>
+  );
+}
 function paise(value: string) {
   if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(value))
     throw new Error('Enter a valid price, with up to two decimals.');
@@ -71,6 +91,8 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
   const [weekend, setWeekend] = useState(upcomingWeekend);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const [editingUnit, setEditingUnit] = useState('');
+  const variants = data.variants.filter((v) => !v.replaced_by);
   const [editing, setEditing] = useState<Variant | 'new' | null>(null);
   const weekends = [
     ...new Set([
@@ -81,7 +103,7 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
         .filter((d) => addDays(d, 1) >= day(new Date())),
     ]),
   ].sort();
-  const rows = data.variants.filter((v) => {
+  const rows = variants.filter((v) => {
     const p = data.products.find((p) => p.id === v.product_id);
     const state = listing(data, weekend, v);
     return (
@@ -90,7 +112,7 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
       (filter === 'all' || (filter === 'active' ? state.available : !state.available))
     );
   });
-  const active = data.variants.filter((v) => listing(data, weekend, v).available).length;
+  const active = variants.filter((v) => listing(data, weekend, v).available).length;
   return (
     <div className="admin-page weekly-catalogue">
       <div className="admin-section-heading">
@@ -99,7 +121,7 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
           <h2>Weekly catalogue</h2>
           <p className="muted">Set prices and availability for Saturday & Sunday together.</p>
         </div>
-        <Button onClick={() => setEditing('new')}>+ Add item</Button>
+        <Button onClick={() => (setEditingUnit(''), setEditing('new'))}>+ Add item</Button>
       </div>
       <div className="week-picker admin-card">
         <label className="field">
@@ -114,7 +136,7 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
         </label>
         <div className="week-summary">
           <strong>{active} available</strong>
-          <span>{data.variants.length - active} inactive · prices apply to this weekend only</span>
+          <span>{variants.length - active} inactive · prices apply to this weekend only</span>
         </div>
       </div>
       <div className="catalogue-toolbar">
@@ -148,7 +170,10 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
               available={state.available}
               busy={busy}
               run={run}
-              onEdit={() => setEditing(v)}
+              onEdit={(unit) => {
+                setEditingUnit(unit ?? '');
+                setEditing(v);
+              }}
             />
           );
         })}
@@ -156,7 +181,7 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
           <div className="empty-panel">
             <h3>{search ? 'No matching items' : 'Your catalogue is ready for fresh items'}</h3>
             <p>Add an item with its name, unit and sale price.</p>
-            <Button onClick={() => setEditing('new')}>+ Add item</Button>
+            <Button onClick={() => (setEditingUnit(''), setEditing('new'))}>+ Add item</Button>
           </div>
         )}
       </div>
@@ -165,6 +190,7 @@ export function WeeklyCatalogue({ data, run, busy }: { data: Workspace; run: Run
           key={editing === 'new' ? 'new' : editing.id}
           data={data}
           variant={editing === 'new' ? null : editing}
+          selectedUnit={editingUnit}
           weekend={weekend}
           run={run}
           busy={busy}
@@ -193,7 +219,7 @@ function ItemRow({
   available: boolean;
   busy: boolean;
   run: Run;
-  onEdit: () => void;
+  onEdit: (unit?: string) => void;
 }) {
   const [value, setValue] = useState(price > 0 ? (price / 100).toFixed(2) : '');
   const original = price > 0 ? (price / 100).toFixed(2) : '';
@@ -242,6 +268,17 @@ function ItemRow({
           {basis(v)}
         </small>
       </div>
+      <label className="simple-selling-type">
+        <span>Selling type</span>
+        <select
+          aria-label={`${name} selling type`}
+          value={sellingUnit(v)}
+          disabled={busy}
+          onChange={(e) => onEdit(e.target.value)}
+        >
+          <SellingOptions />
+        </select>
+      </label>
       <label className="simple-price">
         <span>₹ / {basis(v)}</span>
         <input
@@ -273,7 +310,7 @@ function ItemRow({
           </span>
           <span>{available ? 'Available' : 'Inactive'}</span>
         </button>
-        <button className="text-button" type="button" onClick={onEdit} disabled={busy}>
+        <button className="text-button" type="button" onClick={() => onEdit()} disabled={busy}>
           Edit
         </button>
       </div>
@@ -283,6 +320,7 @@ function ItemRow({
 function ItemEditor({
   data,
   variant,
+  selectedUnit,
   weekend,
   run,
   busy,
@@ -290,6 +328,7 @@ function ItemEditor({
 }: {
   data: Workspace;
   variant: Variant | null;
+  selectedUnit: string;
   weekend: string;
   run: Run;
   busy: boolean;
@@ -299,7 +338,14 @@ function ItemEditor({
   const state = variant ? listing(data, weekend, variant) : null;
   const id = useRef(variant?.id ?? crypto.randomUUID());
   const [error, setError] = useState('');
-  const [unit, setUnit] = useState(variant ? basis(variant) : '');
+  const [unit, setUnit] = useState(selectedUnit || (variant ? sellingUnit(variant) : ''));
+  const [price, setPrice] = useState(
+    selectedUnit && variant && selectedUnit !== sellingUnit(variant)
+      ? ''
+      : state && state.price > 0
+        ? (state.price / 100).toFixed(2)
+        : '',
+  );
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
@@ -368,18 +414,17 @@ function ItemEditor({
           <div className="form-grid">
             <label className="field">
               <span>Selling type</span>
-              {variant ? (
-                <input value={unit} readOnly />
-              ) : (
-                <select value={unit} onChange={(e) => setUnit(e.target.value)} required>
-                  <option value="">Choose how this item is sold</option>
-                  <option value="bundle">Per bundle</option>
-                  <option value="kg">Per kg</option>
-                  <option value="piece">Per piece</option>
-                  <option value="portion">Fixed amount</option>
-                  <option value="pack">Per pack</option>
-                </select>
-              )}
+              <select
+                aria-label="Selling type"
+                value={unit}
+                onChange={(e) => {
+                  setUnit(e.target.value);
+                  setPrice('');
+                }}
+                required
+              >
+                <SellingOptions />
+              </select>
             </label>
             <label className="field">
               <span>{unit === 'portion' ? 'Default amount (₹)' : `Sale price (₹ / ${unit})`}</span>
@@ -387,7 +432,8 @@ function ItemEditor({
                 name="price"
                 inputMode="decimal"
                 placeholder="e.g. 60"
-                defaultValue={state && state.price > 0 ? (state.price / 100).toFixed(2) : ''}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
                 required
               />
             </label>

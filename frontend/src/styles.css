@@ -3204,3 +3204,36 @@ td small {
   color: inherit;
   font-size: 0.75rem;
 }
+
+.simple-item-row {
+  grid-template-columns: minmax(140px, 1fr) 140px 115px minmax(160px, auto);
+  gap: 18px;
+}
+.simple-selling-type {
+  display: grid;
+  gap: 4px;
+}
+.simple-selling-type > span {
+  font-size: 0.7rem;
+  color: #6b786a;
+}
+.simple-selling-type select {
+  padding: 9px 10px;
+  font-size: 0.82rem;
+}
+@media (max-width: 900px) {
+  .simple-item-row {
+    grid-template-columns: minmax(0, 1fr) 130px;
+  }
+  .simple-item-actions {
+    grid-column: auto;
+  }
+}
+@media (max-width: 680px) {
+  .simple-item-actions {
+    grid-column: 1 / -1;
+  }
+  .simple-price {
+    grid-column: 1;
+  }
+}
