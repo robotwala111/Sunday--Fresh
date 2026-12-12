@@ -36,7 +36,11 @@ function basis(v: Variant) {
     ? v.pricing_quantity === 1000
       ? 'kg'
       : `${v.pricing_quantity} g`
-    : v.unit_code;
+    : v.unit_code === 'portion'
+      ? 'portion'
+      : v.unit_code === 'bunch'
+        ? 'bundle'
+        : v.unit_code;
 }
 function paise(value: string) {
   if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(value))
@@ -283,7 +287,7 @@ function ItemEditor({
   const state = variant ? listing(data, weekend, variant) : null;
   const id = useRef(variant?.id ?? crypto.randomUUID());
   const [error, setError] = useState('');
-  const [unit, setUnit] = useState(variant ? basis(variant) : 'kg');
+  const [unit, setUnit] = useState(variant ? basis(variant) : '');
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
@@ -351,19 +355,22 @@ function ItemEditor({
           </label>
           <div className="form-grid">
             <label className="field">
-              <span>Sell by</span>
+              <span>Selling type</span>
               {variant ? (
                 <input value={unit} readOnly />
               ) : (
-                <select value={unit} onChange={(e) => setUnit(e.target.value)}>
-                  <option value="kg">Kilogram (weigh in grams)</option>
-                  <option value="piece">Piece</option>
+                <select value={unit} onChange={(e) => setUnit(e.target.value)} required>
+                  <option value="">Choose how this item is sold</option>
+                  <option value="kg">Per kg — weigh in grams</option>
+                  <option value="piece">Per piece — bottle gourd, corn</option>
+                  <option value="bundle">Per bundle — methi, spinach, curry leaves</option>
+                  <option value="portion">Fixed amount — ₹5 / ₹10 or custom</option>
                   <option value="pack">Pack</option>
                 </select>
               )}
             </label>
             <label className="field">
-              <span>Sale price (₹ / {unit})</span>
+              <span>{unit === 'portion' ? 'Default amount (₹)' : `Sale price (₹ / ${unit})`}</span>
               <input
                 name="price"
                 inputMode="decimal"
@@ -373,6 +380,12 @@ function ItemEditor({
               />
             </label>
           </div>
+          {unit === 'portion' && (
+            <p className="small-note">
+              Set a default such as ₹5. At billing, choose ₹5, ₹10 or enter a custom amount.
+              Residents order portions.
+            </p>
+          )}
           <label className="field">
             <span>
               Category <small>(optional)</small>

@@ -37,7 +37,23 @@ export function Billing({ data, orderId, onNew, busy, run }: Props) {
     Object.fromEntries(
       data.orderItems
         .filter((item) => item.order_id === orderId && item.variant_id)
-        .map((item) => [item.variant_id!, String(item.requested_quantity)]),
+        .map((item) => {
+          const v = data.variants.find((v) => v.id === item.variant_id);
+          const price =
+            data.roundProducts.find(
+              (rp) => rp.round_id === order?.round_id && rp.variant_id === item.variant_id,
+            )?.price_paise ??
+            v?.price_paise ??
+            0;
+          return [
+            item.variant_id!,
+            String(
+              v?.unit_code === 'portion'
+                ? (item.requested_quantity * price) / 100
+                : item.requested_quantity,
+            ),
+          ];
+        }),
     ),
   );
   const [method, setMethod] = useState<'cash' | 'upi' | 'pending'>('upi');
@@ -64,15 +80,23 @@ export function Billing({ data, orderId, onNew, busy, run }: Props) {
       const v = data.variants.find((item) => item.id === id)!;
       return {
         variant_id: id,
-        quantity: Number(q),
-        total: Math.round((rate(id) * Number(q)) / v.pricing_quantity),
+        quantity: v.unit_code === 'portion' ? 1 : Number(q),
+        ...(v.unit_code === 'portion' ? { amount_paise: Math.round(Number(q) * 100) } : {}),
+        total:
+          v.unit_code === 'portion'
+            ? Math.round(Number(q) * 100)
+            : Math.round((rate(id) * Number(q)) / v.pricing_quantity),
       };
     });
   const valid =
     lines.length > 0 &&
     lines.every(
       (line) =>
-        Number.isInteger(line.quantity) && line.quantity <= 10000000 && rate(line.variant_id) > 0,
+        Number.isInteger(line.quantity) &&
+        line.quantity <= 10000000 &&
+        rate(line.variant_id) > 0 &&
+        (line.amount_paise === undefined ||
+          (line.amount_paise > 0 && line.amount_paise <= 100000000)),
     );
   const total = lines.reduce((sum, line) => sum + line.total, 0);
   const sales = data.sales.filter(
@@ -114,7 +138,11 @@ export function Billing({ data, orderId, onNew, busy, run }: Props) {
             customer: customer.trim(),
             flat: flat.trim(),
             method,
-            items: lines.map(({ variant_id, quantity }) => ({ variant_id, quantity })),
+            items: lines.map(({ variant_id, quantity, amount_paise }) => ({
+              variant_id,
+              quantity,
+              ...(amount_paise !== undefined ? { amount_paise } : {}),
+            })),
           };
           const fingerprint = JSON.stringify(base);
           if (!attempt.current || attempt.current.fingerprint !== fingerprint)
@@ -192,24 +220,53 @@ export function Billing({ data, orderId, onNew, busy, run }: Props) {
                   )}
                 </div>
                 <label className="field">
-                  <span>{v.pricing_mode === 'actual_weight' ? 'Grams' : 'Units'}</span>
+                  <span>
+                    {v.unit_code === 'portion'
+                      ? 'Amount (₹)'
+                      : v.pricing_mode === 'actual_weight'
+                        ? 'Grams'
+                        : v.unit_code === 'bundle' || v.unit_code === 'bunch'
+                          ? 'Bundles'
+                          : 'Units'}
+                  </span>
                   <input
                     aria-label={`${name(v.id)} ${v.name} quantity`}
                     type="number"
                     min="0"
                     max="10000000"
-                    step="1"
-                    inputMode="numeric"
+                    step={v.unit_code === 'portion' ? '0.01' : '1'}
+                    inputMode={v.unit_code === 'portion' ? 'decimal' : 'numeric'}
                     placeholder="0"
                     value={quantities[v.id] ?? ''}
                     onChange={(event) =>
                       setQuantities((current) => ({ ...current, [v.id]: event.target.value }))
                     }
                   />
+                  {v.unit_code === 'portion' && (
+                    <div className="portion-presets">
+                      <button
+                        type="button"
+                        onClick={() => setQuantities((q) => ({ ...q, [v.id]: '5' }))}
+                      >
+                        ₹5
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuantities((q) => ({ ...q, [v.id]: '10' }))}
+                      >
+                        ₹10
+                      </button>
+                    </div>
+                  )}
                 </label>
+
                 <strong>
                   {money(
-                    Math.round((rate(v.id) * Number(quantities[v.id] || 0)) / v.pricing_quantity),
+                    v.unit_code === 'portion'
+                      ? Math.round(Number(quantities[v.id] || 0) * 100)
+                      : Math.round(
+                          (rate(v.id) * Number(quantities[v.id] || 0)) / v.pricing_quantity,
+                        ),
                   )}
                 </strong>
               </div>

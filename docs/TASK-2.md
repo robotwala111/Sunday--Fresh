@@ -13,3 +13,5 @@ Billing uses server-configured prices and integer paise calculations. It saves a
 The next four weeks of weekend dates are maintained automatically. Admin login uses existing Supabase authentication; sales and customer information are staff-only.
 
 Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run check:edge` and `npm run build`. Apply versioned Supabase migrations before deployment; deploy with `npx vercel --prod --yes`.
+
+New items require an explicit selling type: per kg, per piece, per bundle, fixed amount (portion), or pack. Leafy vegetables can use bundles or fixed amounts. Fixed amount billing offers ₹5/₹10 buttons and custom rupee amounts; other items retain configured rates. Residents order fixed-amount items as portions, with prices kept private.
